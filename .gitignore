@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+data/text/
+hipporag2/index/
+lazygraphrag/output/
+lazygraphrag/cache/
+lazygraphrag/logs/
+lazygraphrag/input/
+*.log
+graft/.cache/
+data/pdfs/

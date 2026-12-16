@@ -1,0 +1,13 @@
+# Only needed for AWS or Google Cloud embeddings. See the README for how to start it.
+model_list:
+  - model_name: titan-embed-v2          # 1024 dimensions
+    litellm_params:
+      model: bedrock/amazon.titan-embed-text-v2:0
+      aws_region_name: us-east-1
+  - model_name: gemini-embedding        # 3072 dimensions
+    litellm_params:
+      model: vertex_ai/gemini-embedding-001
+      vertex_project: your-project-id
+      vertex_location: us-central1
+litellm_settings:
+  drop_params: true

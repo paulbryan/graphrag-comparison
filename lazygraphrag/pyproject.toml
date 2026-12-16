@@ -1,0 +1,10 @@
+[project]
+name = "lazygraphrag-local"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = ["graphrag==3.3.0", "openai"]
+
+[tool.uv]
+# Newer lancedb releases have no Intel Mac build.
+override-dependencies = ["lancedb==0.25.3"]
+environments = ["sys_platform == 'darwin' and platform_machine == 'x86_64'"]

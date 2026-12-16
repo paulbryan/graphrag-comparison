@@ -1,0 +1,15 @@
+[project]
+name = "hipporag2-local"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "hipporag @ git+https://github.com/OSU-NLP-Group/HippoRAG@d5c8329422e0a0b834a15874545cb6a74b4f9b26",
+    "pypdf>=5",
+]
+
+[tool.uv]
+# HippoRAG pins torch 2.5.1, which has no Intel Mac build. 2.2.2 is the last
+# release that does, and it needs numpy 1.x (and so older pandas, pyarrow and scipy). Torch is only imported here: the
+# models themselves run in Ollama.
+override-dependencies = ["torch==2.2.2", "numpy<2", "pandas<2.3", "pyarrow<20", "scipy<1.16"]
+environments = ["sys_platform == 'darwin' and platform_machine == 'x86_64'"]
