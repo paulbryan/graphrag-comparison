@@ -7,7 +7,7 @@
 A fact counts as found when all of its patterns (in questions.json) appear in the
 answer. That checks for the right names and numbers, not for wrong statements
 elsewhere in the answer. For the "broad" question it only checks which papers
-are cited.
+are cited, and for "absent" questions that the answer says the papers do not say.
 """
 import argparse
 import json
@@ -21,7 +21,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "eval/results.json"
-SYSTEMS = ["basicrag", "lazygraphrag", "hipporag2", "agenticrag"]
+SYSTEMS = ["basicrag", "hybridrag", "lazygraphrag", "hipporag2", "agenticrag", "noretrieval"]
+KINDS = ["fact", "table", "explain", "cross", "absent"]
 # HippoRAG 2 remembers LLM replies, which would make repeats look fast and free.
 CACHE = ROOT / "hipporag2/index/llm_cache"
 
@@ -29,6 +30,12 @@ CACHE = ROOT / "hipporag2/index/llm_cache"
 def found(answer: str, facts: dict) -> list[str]:
     return [name for name, patterns in facts.items()
             if all(re.search(p, answer, re.IGNORECASE) for p in patterns)]
+
+
+def save(results: list[dict], questions: dict) -> None:
+    for r in results:
+        r["found"] = found(r["answer"], questions[r["question"]]["facts"])
+    RESULTS.write_text(json.dumps(results, indent=1, ensure_ascii=False) + "\n")
 
 
 def ask(system: str, question: str, work: Path) -> dict:
@@ -73,20 +80,26 @@ def main() -> None:
                                             **ask(system, q["question"], work)})
                             print(repeat + 1, q["id"], system, results[-1]["seconds"], "s", flush=True)
             finally:
+                save(results, questions)  # keeps what was paid for if a run fails
                 if kept.exists():
                     shutil.rmtree(CACHE, ignore_errors=True)
                     shutil.copytree(kept, CACHE)
 
-    for r in results:
-        r["found"] = found(r["answer"], questions[r["question"]]["facts"])
-    RESULTS.write_text(json.dumps(results, indent=1, ensure_ascii=False) + "\n")
-
+    save(results, questions)
     for q in questions.values():
         print(f"\n{q['label']} (of {len(q['facts'])})")
         for system in SYSTEMS:
             runs = [r for r in results if r["system"] == system and r["question"] == q["id"]]
             print(f"  {system:13}", [len(r["found"]) for r in runs], [r["seconds"] for r in runs],
                   [r["tokens_in"] + r["tokens_out"] for r in runs])
+
+    print("\nAverage share of the facts found, new questions only")
+    print(" " * 14, *(f"{kind:>8}" for kind in [*KINDS, "all"]))
+    for system in SYSTEMS:
+        shares = {kind: [len(r["found"]) / len(questions[r["question"]]["facts"]) for r in results
+                         if r["system"] == system and questions[r["question"]]["set"] == "new"
+                         and kind in (questions[r["question"]]["kind"], "all")] for kind in [*KINDS, "all"]}
+        print(f"  {system:12}", *(f"{sum(v) / len(v):8.0%}" if v else f"{'-':>8}" for v in shares.values()))
 
 
 if __name__ == "__main__":
