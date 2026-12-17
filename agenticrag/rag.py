@@ -14,39 +14,19 @@ import json
 import sys
 from pathlib import Path
 
-import numpy as np
-
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "shared"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
 import llm
-from chunks import passages
+from vectors import VectorIndex, build
 
-INDEX = HERE / "index"
 TOP_K = 5
-
-
-def index() -> None:
-    found = passages()
-    vectors = []
-    for i, (_, text) in enumerate(found, 1):
-        vectors.append(llm.embed(text))
-        print(f"\rEmbedded {i}/{len(found)} passages", end="", flush=True)
-    vectors = np.array(vectors, dtype=np.float32)
-    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
-    INDEX.mkdir(exist_ok=True)
-    np.save(INDEX / "vectors.npy", vectors)
-    (INDEX / "passages.json").write_text(json.dumps(found))
-    print()
 
 
 class Library:
     """The index, the tools over it, and a record of what the agent has read."""
 
     def __init__(self) -> None:
-        if not (INDEX / "vectors.npy").exists():
-            raise SystemExit("No index yet. Run: uv run rag.py index")
-        self.vectors = np.load(INDEX / "vectors.npy")
-        self.passages = json.loads((INDEX / "passages.json").read_text())
+        self.index = VectorIndex()
+        self.passages = self.index.passages
         self.papers = sorted({source for source, _ in self.passages})
         self.seen: set[int] = set()
 
@@ -62,9 +42,7 @@ class Library:
     def search(self, query: str, paper: str | None = None) -> str:
         if paper and paper not in self.papers:
             return f"Unknown paper. Choose from {self.papers}"
-        vector = np.array(llm.embed(query), dtype=np.float32)
-        scores = self.vectors @ (vector / np.linalg.norm(vector))
-        ranked = [int(i) for i in np.argsort(-scores) if not paper or self.passages[i][0] == paper]
+        ranked = [i for i in self.index.rank(query) if not paper or self.passages[i][0] == paper]
         return self.show(ranked[:TOP_K])
 
     def read_around(self, passage: int) -> str:
@@ -109,7 +87,7 @@ def ask(question: str, steps: int) -> None:
         if last:
             messages.append({"role": "user", "content": "That was the last search. Answer now with what you have."})
         reply = llm.chat_client.chat.completions.create(
-            model=llm.MODEL, max_tokens=1500, messages=messages, tools=library.tools(),
+            model=llm.MODEL, max_tokens=llm.ANSWER_TOKENS, messages=messages, tools=library.tools(),
             tool_choice="none" if last else "auto", **llm.EXTRA).choices[0].message
         if not reply.tool_calls:
             break
@@ -132,7 +110,7 @@ def main() -> None:
     query.add_argument("--steps", type=int, default=6, help="most rounds of searching")
     args = parser.parse_args()
     if args.command == "index":
-        index()
+        build()
     elif args.steps < 0:
         parser.error("--steps cannot be negative")
     else:

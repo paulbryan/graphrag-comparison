@@ -1,6 +1,7 @@
 """Ask every system every question and score the answers.
 
     python3 eval/run.py [--repeats 3]    ask, score and save eval/results.json
+    python3 eval/run.py --systems basicrag   ask only these, keep the other saved answers
     python3 eval/run.py --rescore        score the saved answers again
 
 A fact counts as found when all of its patterns (in questions.json) appear in the
@@ -20,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "eval/results.json"
-SYSTEMS = ["lazygraphrag", "hipporag2", "agenticrag"]
+SYSTEMS = ["basicrag", "lazygraphrag", "hipporag2", "agenticrag"]
 # HippoRAG 2 remembers LLM replies, which would make repeats look fast and free.
 CACHE = ROOT / "hipporag2/index/llm_cache"
 
@@ -48,6 +49,7 @@ def ask(system: str, question: str, work: Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--systems", nargs="+", choices=SYSTEMS, default=SYSTEMS)
     parser.add_argument("--rescore", action="store_true")
     args = parser.parse_args()
     questions = {q["id"]: q for q in json.loads((ROOT / "eval/questions.json").read_text())}
@@ -55,7 +57,8 @@ def main() -> None:
     if args.rescore:
         results = json.loads(RESULTS.read_text())
     else:
-        results = []
+        saved = json.loads(RESULTS.read_text()) if RESULTS.exists() else []
+        results = [r for r in saved if r["system"] not in args.systems]
         with tempfile.TemporaryDirectory() as folder:
             work = Path(folder)
             kept = work / "llm_cache"
@@ -64,7 +67,7 @@ def main() -> None:
             try:
                 for repeat in range(args.repeats):
                     for q in questions.values():
-                        for system in SYSTEMS:
+                        for system in args.systems:
                             shutil.rmtree(CACHE, ignore_errors=True)
                             results.append({"system": system, "question": q["id"], "repeat": repeat + 1,
                                             **ask(system, q["question"], work)})
