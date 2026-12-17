@@ -1,8 +1,8 @@
 # GraphRAG comparison
 
-Six ways to answer questions over the same three papers about GraphRAG: basic
-RAG, hybrid search with reranking, two systems that build a graph, an agent that
-searches without one, and no retrieval at all. Embeddings run locally in Ollama or
+Seven ways to answer questions over the same three papers about GraphRAG: basic
+RAG, hybrid search with reranking, two systems that build a graph, corrective RAG
+built with LangGraph, an agent that searches without a graph, and no retrieval at all. Embeddings run locally in Ollama or
 come from a cloud provider.
 
 | Folder | What it is |
@@ -11,6 +11,7 @@ come from a cloud provider.
 | `hybridrag/` | Hybrid RAG. Merges keyword search (BM25) with vector search, then an LLM picks the best 5 of 30 passages to answer from. |
 | `hipporag2/` | [HippoRAG 2](https://github.com/OSU-NLP-Group/HippoRAG), pinned to a commit. An LLM extracts facts while indexing. |
 | `lazygraphrag/` | LazyGraphRAG-style. Microsoft's `graphrag` package builds a noun-phrase graph without an LLM. The query step is **our own version** of the approach Microsoft described, because LazyGraphRAG itself has not been released. |
+| `correctiverag/` | Corrective RAG, built with [LangGraph](https://github.com/langchain-ai/langgraph). An LLM grades the passages from each search, keeps the useful ones, and rewrites the search up to twice if something is missing. No graph of the papers: LangGraph's "graph" is the workflow. |
 | `agenticrag/` | Agentic RAG. No graph: an LLM gets a vector search tool and a "read around this passage" tool, and keeps looking until it can answer. |
 | `noretrieval/` | No RAG. Gives the LLM all three papers, about 75,000 tokens, with every question. |
 | `shared/` | PDF text extraction, passages and model settings. |
@@ -18,7 +19,7 @@ come from a cloud provider.
 
 ```mermaid
 flowchart LR
-  P[PDF text] --> B1 & Y1 & L1 & H1 & A1 & N1
+  P[PDF text] --> B1 & Y1 & L1 & H1 & C1 & A1 & N1
   subgraph Basic[Basic RAG]
     B1[Embed passages<br/>no LLM] --> B2[Top 5 passages]
   end
@@ -31,6 +32,10 @@ flowchart LR
   subgraph Hippo[HippoRAG 2]
     H1[LLM extracts<br/>facts] --> H2[Match question<br/>to facts] --> H3[Spread through<br/>the graph] --> H4[Top 5 passages]
   end
+  subgraph Corrective[Corrective RAG]
+    C1[Embed passages<br/>no LLM] --> C2[Vector search] --> C3[LLM grades<br/>the passages]
+    C3 -->|something missing| C4[LLM rewrites<br/>the search] --> C2
+  end
   subgraph Agent[Agentic RAG]
     A1[Embed passages<br/>no LLM] --> A2[LLM picks<br/>a search] --> A3[LLM reads<br/>the results]
     A3 -->|not enough yet| A2
@@ -38,13 +43,14 @@ flowchart LR
   subgraph None[No retrieval]
     N1[All three papers]
   end
-  B2 & Y3 & L4 & H4 & A3 & N1 --> Z[LLM writes the answer]
+  B2 & Y3 & L4 & H4 & C3 & A3 & N1 --> Z[LLM writes the answer]
 ```
 
 ## Results
 
 Thirty questions, three runs each, with Claude Haiku 5.5 and `bge-m3`. The scores
-in the chart use the 25 questions written before the last two systems were built. The five
+in the chart use the 25 questions written before the last three systems (hybrid,
+no retrieval and corrective) were built. The five
 original questions are shown separately, because the systems were adjusted while using them.
 This is still a small test: it says little about larger or different collections.
 
@@ -55,11 +61,13 @@ This is still a small test: it says little about larger or different collections
 | No retrieval | 99% | 96, 100, 100 | 3.2 | 75,234 |
 | Agentic RAG | 95% | 95, 95, 96 | 4.4 | 12,342 |
 | LazyGraphRAG-style | 90% | 91, 89, 89 | 17.1 | 22,451 |
+| Corrective RAG | 89% | 89, 91, 88 | 6.1 | 18,355 |
 | Hybrid + rerank | 87% | 87, 84, 89 | 3.5 | 38,603 |
 | HippoRAG 2 | 78% | 85, 75, 75 | 8.3 | 10,711 |
 | Basic RAG | 76% | 76, 76, 76 | 2.5 | 6,015 |
 
-Seconds and tokens are averages per question, over all 30.
+Seconds and tokens are averages per question, over all 30. Corrective RAG
+was run later than the others, so compare its seconds loosely.
 
 ![Average seconds and LLM tokens per question for each system](docs/images/cost-per-question.png)
 
@@ -72,8 +80,13 @@ Seconds and tokens are averages per question, over all 30.
 - **Agentic RAG was the best of the systems that search.** It used about a sixth of the
   tokens of no retrieval, and the same index as basic RAG.
 - **Questions across several papers separated the systems most.** The agent found 88%
-  of those facts. The other four that search found 32% to 46%, because one search
+  of those facts and corrective RAG 74%. The other four that search found 32% to 46%, because one search
   tends to fill up with passages from one or two papers.
+- **Corrective RAG beat basic RAG but not the agent.** Checking each search and trying
+  again helped most on questions across papers (74%, against 40% for basic RAG). It
+  answered from the first search in half the runs. The agent still found more with
+  about a third fewer tokens, probably because it can aim each search at one paper, run
+  several at once, and read around a passage.
 - **Hybrid search with reranking beat basic RAG, at a price.** It fixed several small
   misses, but not the cross-paper questions (42%). Having the LLM read 30 passages to
   choose 5 took about six times basic RAG's tokens, three times the agent's.
@@ -85,13 +98,13 @@ Seconds and tokens are averages per question, over all 30.
 
 **The five original questions** (facts found in each run)
 
-| Question | Basic | Hybrid | Lazy-style | HippoRAG 2 | Agentic | No retrieval |
-|---|---|---|---|---|---|---|
-| Which AWS services did *Is GraphRAG Needed?* use? (4 facts) | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 |
-| Which embedding model did UnWeaver use? (1) | 0, 0, 0 | 1, 1, 1 | 0, 0, 0 | 1, 1, 1 | 0, 0, 0 | 1, 1, 1 |
-| Which embedding model did *Is GraphRAG Needed?* use? (1) | 0, 0, 0 | 1, 0, 1 | 1, 1, 1 | 0, 0, 0 | 0, 0, 0 | 1, 1, 1 |
-| How did Microsoft's GraphRAG do against vector RAG in two papers? (8 scores) | 4, 2, 4 | 0, 0, 0 | 4, 4, 2 | 2, 2, 2 | 7, 4, 4 | 5, 7, 8 |
-| Why does graph RAG underperform? (3 papers cited) | 2, 2, 2 | 2, 1, 2 | 2, 2, 2 | 1, 1, 1 | 3, 3, 3 | 3, 3, 2 |
+| Question | Basic | Hybrid | Lazy-style | HippoRAG 2 | Corrective | Agentic | No retrieval |
+|---|---|---|---|---|---|---|---|
+| Which AWS services did *Is GraphRAG Needed?* use? (4 facts) | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 |
+| Which embedding model did UnWeaver use? (1) | 0, 0, 0 | 1, 1, 1 | 0, 0, 0 | 1, 1, 1 | 1, 0, 1 | 0, 0, 0 | 1, 1, 1 |
+| Which embedding model did *Is GraphRAG Needed?* use? (1) | 0, 0, 0 | 1, 0, 1 | 1, 1, 1 | 0, 0, 0 | 1, 1, 0 | 0, 0, 0 | 1, 1, 1 |
+| How did Microsoft's GraphRAG do against vector RAG in two papers? (8 scores) | 4, 2, 4 | 0, 0, 0 | 4, 4, 2 | 2, 2, 2 | 4, 4, 2 | 7, 4, 4 | 5, 7, 8 |
+| Why does graph RAG underperform? (3 papers cited) | 2, 2, 2 | 2, 1, 2 | 2, 2, 2 | 1, 1, 1 | 2, 2, 3 | 3, 3, 3 | 3, 3, 2 |
 
 Hybrid search scored 0 on the two-paper question because the LLM chose passages that
 describe the results in words over the tables that hold the numbers.
@@ -103,13 +116,16 @@ lower. An LLM took about a second.
 **How it was scored.** `eval/questions.json` lists the names and numbers expected
 in each answer, and `eval/run.py` checks whether they appear. Each question counts equally.
 It does not catch wrong statements elsewhere in an answer. For the "underperform" question it
-only checks which papers are cited. The questions were fixed before the last two systems
-were built. Some scoring patterns were corrected after a trial run, then every system
-was run again. Every answer is in [`eval/results.json`](eval/results.json).
+only checks which papers are cited. The 25 new questions were fixed before the last three
+systems were built. Some scoring patterns were corrected after a trial run, then every system
+was run again. Corrective RAG came after that, with the questions and scoring unchanged. Every answer is in [`eval/results.json`](eval/results.json).
 
-**Not quite like for like.** Basic RAG, hybrid RAG, HippoRAG 2 and agentic RAG share the same
+**Not quite like for like.** Basic, hybrid, corrective and agentic RAG and HippoRAG 2 share the same
 3,000-character passages; the LazyGraphRAG-style system uses 200-token chunks. Its results say
-nothing about Microsoft's own version.
+nothing about Microsoft's own version. Corrective RAG here also differs from the
+[published method](https://arxiv.org/abs/2401.15884), which searches the web when its own
+documents fall short. Ours searches the same papers again, so that it has no extra
+sources, and retries when its grader says something is missing.
 
 ## The graphs
 
@@ -123,7 +139,7 @@ Each dot is a name or phrase, coloured by the paper it came from.
 |---|---|---|---|
 | LazyGraphRAG-style | 278 of 200 tokens | 850 phrases, 8,317 links, 216 communities | None |
 | HippoRAG 2 | 78 of about 3,000 characters | 955 phrases, 1,574 facts | About $0.08 (estimate) |
-| Basic, hybrid and agentic RAG | The same 78 | None | None |
+| Basic, hybrid, corrective and agentic RAG | The same 78 | None | None |
 
 ## Lessons
 
@@ -167,8 +183,8 @@ Built and tested on an Intel Mac only. See [Other machines](#other-machines).
          curl -fL -o data/pdfs/$id.pdf https://arxiv.org/pdf/$id
        done
 
-5. Extract the text and build the indexes. Basic, hybrid and
-   agentic RAG share one, and `noretrieval` needs none. uv installs Python 3.11 and the
+5. Extract the text and build the indexes. Basic, hybrid, corrective
+   and agentic RAG share one, and `noretrieval` needs none. uv installs Python 3.11 and the
    packages the first time:
 
        (cd hipporag2 && uv run python ../shared/prepare_text.py && uv run rag.py index)
@@ -185,12 +201,14 @@ Ollama must be running, unless both your LLM and embeddings are in the cloud.
     (cd hybridrag && uv run rag.py ask "your question" --top 5 --pool 30)
     (cd hipporag2 && uv run rag.py ask "your question")
     (cd lazygraphrag && uv run rag.py ask "your question" --budget 40)
+    (cd correctiverag && uv run rag.py ask "your question" --retries 2)
     (cd agenticrag && uv run rag.py ask "your question" --steps 6)
     (cd noretrieval && uv run rag.py ask "your question")
 
 `--top` is how many passages the answer is written from. `--pool` is how many the LLM
 chooses them from. `--budget` is the most chunks the LLM will check for relevance. `--steps` is the
-most rounds of searching the agent gets.
+most rounds of searching the agent gets. `--retries` is the most times corrective RAG
+rewrites its search.
 
 ## Run the evaluation
 
