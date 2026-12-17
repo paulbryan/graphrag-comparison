@@ -1,4 +1,4 @@
-"""A plain vector index of the passages. Used by basicrag and agenticrag."""
+"""A plain vector index of the passages. Used by every system that shares it: basicrag, hybridrag, correctiverag and agenticrag."""
 import json
 from pathlib import Path
 

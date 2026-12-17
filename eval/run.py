@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "eval/results.json"
-SYSTEMS = ["basicrag", "hybridrag", "lazygraphrag", "hipporag2", "agenticrag", "noretrieval"]
+SYSTEMS = ["basicrag", "hybridrag", "lazygraphrag", "hipporag2", "correctiverag", "agenticrag", "noretrieval"]
 KINDS = ["fact", "table", "explain", "cross", "absent"]
 # HippoRAG 2 remembers LLM replies, which would make repeats look fast and free.
 CACHE = ROOT / "hipporag2/index/llm_cache"
