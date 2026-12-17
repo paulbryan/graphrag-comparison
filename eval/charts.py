@@ -60,7 +60,9 @@ def facts_chart(results: pd.DataFrame, questions: list[dict]) -> None:
     ax.grid(axis="x", color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     bare(ax, "left")
-    heading(fig, "Expected facts found in each answer", f"Average of {results.repeat.max()} runs. "
+    counts = results.groupby(["system", "question"]).size()
+    runs = f"{counts.min()}" if counts.min() == counts.max() else f"{counts.min()} to {counts.max()}"
+    heading(fig, "Expected facts found in each answer", f"Average of {runs} runs. "
             "For the last question, the share of the three papers cited.")
     fig.legend(handles=[Line2D([], [], marker="s", ls="", ms=9, color=c, label=n) for n, c in SYSTEMS.values()],
                loc="upper left", bbox_to_anchor=(0.012, 1 - 0.8 / 7.4), ncols=4, frameon=False, handletextpad=0.2)

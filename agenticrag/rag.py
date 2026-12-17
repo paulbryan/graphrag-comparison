@@ -87,7 +87,7 @@ def ask(question: str, steps: int) -> None:
         if last:
             messages.append({"role": "user", "content": "That was the last search. Answer now with what you have."})
         reply = llm.chat_client.chat.completions.create(
-            model=llm.MODEL, max_tokens=1500, messages=messages, tools=library.tools(),
+            model=llm.MODEL, max_tokens=llm.ANSWER_TOKENS, messages=messages, tools=library.tools(),
             tool_choice="none" if last else "auto", **llm.EXTRA).choices[0].message
         if not reply.tool_calls:
             break

@@ -44,8 +44,8 @@ methods in general.
 |---|---|---|---|---|
 | Which AWS services did *Is GraphRAG Needed?* use? (4 facts) | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 |
 | Which embedding model did UnWeaver use? (1) | 0, 0, 0 | 0, 0, 0 | 1, 1, 1 | 0, 0, 0 |
-| Which embedding model did *Is GraphRAG Needed?* use? (1) | 0, 0, 0 | 1, 1, 1 | 0, 0, 0 | 1, 0, 0 |
-| How did Microsoft's GraphRAG do against vector RAG in UnWeaver and in GraphRAG-Bench? (8 scores) | 4, 4, 2 | 1, 4, 4 | 2, 2, 4 | 4, 4, 4 |
+| Which embedding model did *Is GraphRAG Needed?* use? (1) | 0, 0, 0 | 1, 1, 1 | 0, 0, 0 | 0, 0, 0 |
+| How did Microsoft's GraphRAG do against vector RAG in UnWeaver and in GraphRAG-Bench? (8 scores) | 2, 4, 4 | 2, 3, 2 | 2, 4, 2 | 4, 3, 4 |
 | Why does graph RAG underperform? (3 papers cited) | 2, 2, 2 | 2, 2, 2 | 1, 1, 1 | 3, 3, 3 |
 
 Each number is the facts found in one run.
@@ -58,9 +58,10 @@ Each number is the facts found in one run.
   the graph systems did not clearly beat it. It matched or beat HippoRAG 2 on
   every question but one, and matched or beat the LazyGraphRAG-style system on
   every question but one.
-- **Agentic RAG did best on the two questions that span papers**, because it can
-  search each paper separately. It uses the same index as basic RAG, so the gain
-  comes from the extra searching.
+- **Agentic RAG was the only one to use all three papers on the broad question**,
+  because it can search each paper separately. It uses the same index as basic
+  RAG, so the gain comes from the extra searching. On the other questions the two
+  were level or nearly so.
 - **No system was reliable on small facts.** Each missed at least one embedding
   model that is stated in the text. They said they could not find it rather than
   making one up.
@@ -68,9 +69,8 @@ Each number is the facts found in one run.
   the agent got no GraphRAG-Bench scores. The LazyGraphRAG-style system found up
   to two.
 - **The LazyGraphRAG-style system was the slowest and used the most tokens**,
-  because it checks up to 40 chunks one at a time. Some of its answers also
-  contradicted themselves, for example calling 49.29 better than 58.76 and then
-  correcting it.
+  because it checks up to 40 chunks one at a time. One of
+  its answers also got a comparison wrong, saying 39.10 is below 38.26.
 
 **Basic RAG's misses were near misses.** The passages naming the two embedding
 models ranked 12th and 7th, just outside the top 5. With `--top 20` basic RAG

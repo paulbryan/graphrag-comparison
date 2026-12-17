@@ -85,8 +85,11 @@ def embed(text: str) -> list[float]:
         model=EMBEDDING_MODEL, input=[text], encoding_format="float").data[0].embedding
 
 
+ANSWER_TOKENS = 1500  # longest final answer, the same for every system
+
+
 def answer(question: str, context: str) -> str:
     return chat(
         "Answer the question using only the context below. Cite the source file names in "
         "brackets. If the context does not contain the answer, say so.\n\n"
-        f"# Context\n{context}\n\n# Question\n{question}")
+        f"# Context\n{context}\n\n# Question\n{question}", ANSWER_TOKENS)
