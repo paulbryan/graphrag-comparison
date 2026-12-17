@@ -32,6 +32,10 @@ def found(answer: str, facts: dict) -> list[str]:
             if all(re.search(p, answer, re.IGNORECASE) for p in patterns)]
 
 
+def key(r: dict) -> tuple:
+    return r["system"], r["question"], r["repeat"]
+
+
 def save(results: list[dict], questions: dict) -> None:
     for r in results:
         r["found"] = found(r["answer"], questions[r["question"]]["facts"])
@@ -65,6 +69,7 @@ def main() -> None:
         results = json.loads(RESULTS.read_text())
     else:
         saved = json.loads(RESULTS.read_text()) if RESULTS.exists() else []
+        saved = [r for r in saved if r["question"] in questions]
         results = [r for r in saved if r["system"] not in args.systems]
         with tempfile.TemporaryDirectory() as folder:
             work = Path(folder)
@@ -80,7 +85,9 @@ def main() -> None:
                                             **ask(system, q["question"], work)})
                             print(repeat + 1, q["id"], system, results[-1]["seconds"], "s", flush=True)
             finally:
-                save(results, questions)  # keeps what was paid for if a run fails
+                # If a run fails, keep the new answers and the old ones not yet replaced.
+                done = {key(r) for r in results}
+                save(results + [r for r in saved if key(r) not in done], questions)
                 if kept.exists():
                     shutil.rmtree(CACHE, ignore_errors=True)
                     shutil.copytree(kept, CACHE)
