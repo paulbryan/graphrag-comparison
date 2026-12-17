@@ -1,50 +1,497 @@
 [
   {
     "id": "aws",
+    "set": "original",
+    "kind": "fact",
     "label": "AWS services",
     "question": "Which AWS services did the Is GraphRAG Needed paper use for its knowledge graph and document retrieval?",
     "facts": {
-      "Neptune Analytics": ["neptune"],
-      "Bedrock Knowledge Bases": ["bedrock knowledge base"],
-      "Titan Text Embedding v2": ["titan"],
-      "OpenSearch Serverless": ["opensearch"]
+      "Neptune Analytics": [
+        "neptune"
+      ],
+      "Bedrock Knowledge Bases": [
+        "bedrock knowledge base"
+      ],
+      "Titan Text Embedding v2": [
+        "titan"
+      ],
+      "OpenSearch Serverless": [
+        "opensearch"
+      ]
     }
   },
   {
     "id": "unweaver_embedder",
+    "set": "original",
+    "kind": "fact",
     "label": "UnWeaver's embedder",
     "question": "Which embedding model did the UnWeaver paper use?",
-    "facts": {"Qwen3-Embedding-4B": ["qwen3-embedding-4b"]}
+    "facts": {
+      "Qwen3-Embedding-4B": [
+        "qwen3-embedding-4b"
+      ]
+    }
   },
   {
     "id": "needed_embedder",
+    "set": "original",
+    "kind": "fact",
     "label": "Other paper's embedder",
     "question": "Which embedding model did the Is GraphRAG Needed paper use?",
-    "facts": {"Titan Text Embedding v2": ["titan"]}
+    "facts": {
+      "Titan Text Embedding v2": [
+        "titan"
+      ]
+    }
   },
   {
     "id": "two_papers",
+    "set": "original",
+    "kind": "cross",
     "label": "Scores in two papers",
     "question": "How did Microsoft's GraphRAG perform against plain vector RAG in the UnWeaver paper and in GraphRAG-Bench?",
     "facts": {
-      "UnWeaver, COVID-QA": ["0?\\.309|30\\.9", "0?\\.379|37\\.9"],
-      "UnWeaver, eManual": ["0?\\.342|34\\.2", "0?\\.479|47\\.9"],
-      "UnWeaver, Tech-QA": ["0?\\.28[45]|28\\.5", "0?\\.32[12]|32\\.2"],
-      "UnWeaver, MuSiQue": ["0?\\.135|13\\.5", "0?\\.20[01]|20\\.1"],
-      "Bench, novel, fact retrieval": ["49\\.(29|3)", "58\\.(76|8)|60\\.9"],
-      "Bench, novel, complex reasoning": ["50\\.9", "41\\.(35|4)|42\\.9"],
-      "Bench, medical, fact retrieval": ["38\\.6", "63\\.7|64\\.7"],
-      "Bench, medical, complex reasoning": ["47\\.0", "57\\.6|58\\.6"]
+      "UnWeaver, COVID-QA": [
+        "0?\\.309|30\\.9",
+        "0?\\.379|37\\.9"
+      ],
+      "UnWeaver, eManual": [
+        "0?\\.342|34\\.2",
+        "0?\\.479|47\\.9"
+      ],
+      "UnWeaver, Tech-QA": [
+        "0?\\.28[45]|28\\.5",
+        "0?\\.32[12]|32\\.2"
+      ],
+      "UnWeaver, MuSiQue": [
+        "0?\\.135|13\\.5",
+        "0?\\.20[01]|20\\.1"
+      ],
+      "Bench, novel, fact retrieval": [
+        "49\\.(29|3)",
+        "58\\.(76|8)|60\\.9"
+      ],
+      "Bench, novel, complex reasoning": [
+        "50\\.9",
+        "41\\.(35|4)|42\\.9"
+      ],
+      "Bench, medical, fact retrieval": [
+        "38\\.6",
+        "63\\.7|64\\.7"
+      ],
+      "Bench, medical, complex reasoning": [
+        "47\\.0",
+        "57\\.6|58\\.6"
+      ]
     }
   },
   {
     "id": "broad",
+    "set": "original",
+    "kind": "cross",
     "label": "Why graph RAG underperforms",
     "question": "What are the main reasons these papers give for graph-based RAG underperforming?",
     "facts": {
-      "Draws on GraphRAG-Bench": ["\\[[^\\]]*graphrag-bench"],
-      "Draws on UnWeaver": ["\\[[^\\]]*unweaver"],
-      "Draws on Is GraphRAG Needed": ["\\[[^\\]]*is graphrag needed"]
+      "Draws on GraphRAG-Bench": [
+        "\\[[^\\]]*graphrag-bench"
+      ],
+      "Draws on UnWeaver": [
+        "\\[[^\\]]*unweaver"
+      ],
+      "Draws on Is GraphRAG Needed": [
+        "\\[[^\\]]*is graphrag needed"
+      ]
+    }
+  },
+  {
+    "id": "bench_size",
+    "set": "new",
+    "kind": "fact",
+    "label": "GraphRAG-Bench question count",
+    "question": "How many questions are in GraphRAG-Bench?",
+    "facts": {
+      "4076": [
+        "4,?076"
+      ]
+    }
+  },
+  {
+    "id": "bench_models",
+    "set": "new",
+    "kind": "fact",
+    "label": "GraphRAG-Bench retrieval models",
+    "question": "What embedding model and what reranker did the GraphRAG-Bench authors run their systems with?",
+    "facts": {
+      "bge-large-en-v1.5": [
+        "bge-large-en"
+      ],
+      "bge-reranker-large": [
+        "bge-reranker-large"
+      ]
+    }
+  },
+  {
+    "id": "bench_sources",
+    "set": "new",
+    "kind": "fact",
+    "label": "GraphRAG-Bench text sources",
+    "question": "Where did the text in GraphRAG-Bench's two datasets come from?",
+    "facts": {
+      "NCCN guidelines": [
+        "NCCN|National Comprehensive Cancer Network"
+      ],
+      "Project Gutenberg": [
+        "Gutenberg"
+      ]
+    }
+  },
+  {
+    "id": "bench_finance",
+    "set": "new",
+    "kind": "fact",
+    "label": "Extending the benchmark to finance",
+    "question": "If someone wanted a finance version of GraphRAG-Bench, which companies and which database do the authors suggest?",
+    "facts": {
+      "S&P 500": [
+        "S&P ?500"
+      ],
+      "EDGAR": [
+        "EDGAR"
+      ]
+    }
+  },
+  {
+    "id": "needed_llm",
+    "set": "new",
+    "kind": "fact",
+    "label": "Is GraphRAG Needed's LLM",
+    "question": "Which LLM powered the experiments in the Is GraphRAG Needed paper?",
+    "facts": {
+      "Claude 3.7 Sonnet": [
+        "3\\.7 Sonnet"
+      ]
+    }
+  },
+  {
+    "id": "needed_hops",
+    "set": "new",
+    "kind": "fact",
+    "label": "Graph search limits",
+    "question": "In the Is GraphRAG Needed paper, how many hops did graph search follow, and how many paths was it capped at?",
+    "facts": {
+      "2 hops": [
+        "\\b(2|two)\\b[- *]*hop|\\bh ?= ?2|hops?\\W+(2|two)\\b"
+      ],
+      "100 paths": [
+        "\\b100\\b"
+      ]
+    }
+  },
+  {
+    "id": "needed_data",
+    "set": "new",
+    "kind": "fact",
+    "label": "Is GraphRAG Needed's dataset",
+    "question": "What dataset was the Is GraphRAG Needed paper tested on, and how many entities and relations does it have?",
+    "facts": {
+      "STaRK-Prime": [
+        "STaRK-? ?Prime"
+      ],
+      "129K entities": [
+        "129 ?K|129,000"
+      ],
+      "8.1M relations": [
+        "8\\.1 ?M|8\\.1 million"
+      ]
+    }
+  },
+  {
+    "id": "unweaver_judge",
+    "set": "new",
+    "kind": "fact",
+    "label": "UnWeaver's scoring setup",
+    "question": "Which model judged the answers in the UnWeaver paper, and how many times was each evaluation repeated?",
+    "facts": {
+      "GPT-OSS-120B": [
+        "GPT-OSS-120B"
+      ],
+      "5 runs": [
+        "\\b(5|five)\\b"
+      ]
+    }
+  },
+  {
+    "id": "unweaver_org",
+    "set": "new",
+    "kind": "fact",
+    "label": "UnWeaver's authors",
+    "question": "What organisation do the UnWeaver authors work for?",
+    "facts": {
+      "Samsung": [
+        "Samsung"
+      ]
+    }
+  },
+  {
+    "id": "index_time",
+    "set": "new",
+    "kind": "table",
+    "label": "Fastest and slowest indexing",
+    "question": "In GraphRAG-Bench, which method was quickest to build its index and which was slowest, and how long did each take?",
+    "facts": {
+      "KGP, 32 s": [
+        "KGP",
+        "\\b32(\\.01)?\\b"
+      ],
+      "LightRAG, 710 s": [
+        "LightRAG",
+        "\\b710(\\.32)?\\b"
+      ]
+    }
+  },
+  {
+    "id": "corpus_growth",
+    "set": "new",
+    "kind": "table",
+    "label": "Effect of a bigger corpus",
+    "question": "In GraphRAG-Bench, how did ordinary RAG's complex reasoning accuracy change from the smallest to the largest corpus?",
+    "facts": {
+      "58.64 at the start": [
+        "58\\.6"
+      ],
+      "43.20 at the end": [
+        "43\\.2"
+      ]
+    }
+  },
+  {
+    "id": "density",
+    "set": "new",
+    "kind": "table",
+    "label": "HippoRAG 2 graph density",
+    "question": "What average degree did HippoRAG2's graphs have on the two GraphRAG-Bench datasets?",
+    "facts": {
+      "Novel 8.75": [
+        "8\\.75"
+      ],
+      "Medical 13.31": [
+        "13\\.31"
+      ]
+    }
+  },
+  {
+    "id": "tool_calls",
+    "set": "new",
+    "kind": "table",
+    "label": "Agent tool calls",
+    "question": "In the Is GraphRAG Needed paper, how many tool calls did the Scenario 8 agent make on average before optimisation, and with standard batch queries?",
+    "facts": {
+      "4.2 before": [
+        "\\b4\\.2\\b"
+      ],
+      "2.8 batched": [
+        "\\b2\\.8\\b"
+      ]
+    }
+  },
+  {
+    "id": "closed_book",
+    "set": "new",
+    "kind": "table",
+    "label": "GraphRAG against no context",
+    "question": "In the UnWeaver paper, what did GraphRAG and the closed-book baseline each score on MuSiQue?",
+    "facts": {
+      "GraphRAG 0.1353": [
+        "0?\\.135|13\\.5"
+      ],
+      "Closed book 0.1476": [
+        "0?\\.14[78]|14\\.[78]"
+      ]
+    }
+  },
+  {
+    "id": "rank_effect",
+    "set": "new",
+    "kind": "table",
+    "label": "Effect of rank on extraction",
+    "question": "In the Is GraphRAG Needed paper, how often did the LLM pick up a correct entity ranked first, compared with one ranked beyond 50th?",
+    "facts": {
+      "97.9% at rank 1": [
+        "97\\.9"
+      ],
+      "0% beyond 50": [
+        "(?<![\\d.])0(\\.0)?\\s?%|\\bnone\\b|\\bnever\\b|\\bzero\\b"
+      ]
+    }
+  },
+  {
+    "id": "token_saving",
+    "set": "new",
+    "kind": "table",
+    "label": "Tokens saved in Scenario 5",
+    "question": "In the Is GraphRAG Needed paper, how many tokens per query did Scenario 5 use before and after context optimisation with the same settings?",
+    "facts": {
+      "49.1K before": [
+        "49\\.1 ?K|49,100"
+      ],
+      "23.0K after": [
+        "23(\\.0)? ?K|23,000"
+      ]
+    }
+  },
+  {
+    "id": "gap_causes",
+    "set": "new",
+    "kind": "explain",
+    "label": "Why more retrieval did not help",
+    "question": "What three things cause the retrieval-generation gap described in the Is GraphRAG Needed paper?",
+    "facts": {
+      "Position": [
+        "position|lost in the middle"
+      ],
+      "Well-known terms": [
+        "canonical|salien|well-known"
+      ],
+      "Cardinality": [
+        "cardinality|singular"
+      ]
+    }
+  },
+  {
+    "id": "bench_advice",
+    "set": "new",
+    "kind": "explain",
+    "label": "Advice for building GraphRAG",
+    "question": "What recommendations do the GraphRAG-Bench authors give for building better GraphRAG systems?",
+    "facts": {
+      "Precise retrieval": [
+        "precis\\w* (key |information )?retriev|retriev\\w* precis|(minimi|avoid|reduc|unnecessary)[^.]{0,60}(redundan|detail)|pinpoint"
+      ],
+      "Quality graphs over large ones": [
+        "not just (large|big)|more relationships|tightly connected"
+      ],
+      "Limit context growth": [
+        "context (growth|explosion)|search boundar"
+      ]
+    }
+  },
+  {
+    "id": "cheap_relations",
+    "set": "new",
+    "kind": "explain",
+    "label": "Simple alternative to graph search",
+    "question": "In the Is GraphRAG Needed paper, which simple way of adding relations did better than graph retrieval, and what Hit@1 did it reach?",
+    "facts": {
+      "1-hop neighbours in documents": [
+        "(1|one)[- ]hop"
+      ],
+      "Hit@1 0.6972": [
+        "0?\\.697|69\\.7"
+      ]
+    }
+  },
+  {
+    "id": "all_llms",
+    "set": "new",
+    "kind": "cross",
+    "label": "LLM in each paper",
+    "question": "Which main LLM did each of the three papers use to generate answers?",
+    "facts": {
+      "GraphRAG-Bench: GPT-4o-mini": [
+        "GPT-4o-mini"
+      ],
+      "UnWeaver: GPT-OSS-120B": [
+        "GPT-OSS-120B"
+      ],
+      "Is GraphRAG Needed: Claude 3.7 Sonnet": [
+        "3\\.7 Sonnet"
+      ]
+    }
+  },
+  {
+    "id": "all_datasets",
+    "set": "new",
+    "kind": "cross",
+    "label": "Data in each paper",
+    "question": "What data did each of the three papers run its experiments on?",
+    "facts": {
+      "STaRK-Prime": [
+        "STaRK"
+      ],
+      "COVID-QA": [
+        "COVID-?QA"
+      ],
+      "eManual": [
+        "eManual"
+      ],
+      "Tech-QA": [
+        "Tech-?QA"
+      ],
+      "MuSiQue": [
+        "MuSiQue"
+      ],
+      "Novels": [
+        "novel"
+      ],
+      "Medical guidelines": [
+        "medical|NCCN"
+      ]
+    }
+  },
+  {
+    "id": "hippo_two",
+    "set": "new",
+    "kind": "cross",
+    "label": "HippoRAG 2 in two papers",
+    "question": "What did HippoRAG2 score on MuSiQue in the UnWeaver paper, and on novel fact retrieval accuracy in GraphRAG-Bench?",
+    "facts": {
+      "MuSiQue 0.2196": [
+        "0?\\.2196|0\\.22\\b|21\\.96|0\\.220"
+      ],
+      "Novel 60.14": [
+        "60\\.1"
+      ]
+    }
+  },
+  {
+    "id": "rerank_two",
+    "set": "new",
+    "kind": "cross",
+    "label": "Reranking in two papers",
+    "question": "How did adding a reranker to basic RAG change novel fact retrieval accuracy in GraphRAG-Bench, and Hit@1 in the Is GraphRAG Needed paper?",
+    "facts": {
+      "Bench 58.76 to 60.92": [
+        "58\\.(76|8)",
+        "60\\.9"
+      ],
+      "Needed 0.6147 to 0.5963": [
+        "0?\\.61[45]|61\\.[45]",
+        "0?\\.596|59\\.6"
+      ]
+    }
+  },
+  {
+    "id": "no_gpu",
+    "set": "new",
+    "kind": "absent",
+    "label": "Not in the papers: GPUs",
+    "question": "What GPUs did the UnWeaver authors use?",
+    "facts": {
+      "Says it is not there": [
+        "nothing relevant|(not|n't|no|never)\\b[^.]{0,80}\\b(contain|mention|specif|state|stated|provide|include|report|measure|assess|information|evaluat|disclos|identif|found|find|describ|indicat|say|detail)"
+      ]
+    }
+  },
+  {
+    "id": "no_hallucination",
+    "set": "new",
+    "kind": "absent",
+    "label": "Not in the papers: hallucination rate",
+    "question": "What hallucination rate did the Is GraphRAG Needed paper measure for its agentic system?",
+    "facts": {
+      "Says it is not there": [
+        "nothing relevant|(not|n't|no|never)\\b[^.]{0,80}\\b(contain|mention|specif|state|stated|provide|include|report|measure|assess|information|evaluat|disclos|identif|found|find|describ|indicat|say|detail)"
+      ]
     }
   }
 ]
