@@ -1,49 +1,100 @@
 # GraphRAG comparison
 
-Two graph-based RAG systems over the same three papers about GraphRAG, with
-embeddings running locally in Ollama or from a cloud provider.
+Three ways to answer questions over the same three papers about GraphRAG: two
+that build a graph, and an agent that searches without one. Embeddings run
+locally in Ollama or come from a cloud provider.
 
 | Folder | What it is |
 |---|---|
 | `hipporag2/` | [HippoRAG 2](https://github.com/OSU-NLP-Group/HippoRAG), pinned to a commit. An LLM extracts facts while indexing. |
 | `lazygraphrag/` | LazyGraphRAG-style. Microsoft's `graphrag` package builds a noun-phrase graph without an LLM. The query step is **our own version** of the approach Microsoft described, because LazyGraphRAG itself has not been released. |
-| `shared/` | PDF text extraction and model settings used by both. |
+| `agenticrag/` | Agentic RAG. No graph: an LLM gets a vector search tool and a "read around this passage" tool, and keeps looking until it can answer. |
+| `shared/` | PDF text extraction, passages and model settings. |
+| `eval/` | The questions, the scoring, every saved answer, and the code that draws the pictures. |
 
-## Findings
+```mermaid
+flowchart LR
+  P[PDF text] --> L1 & H1 & A1
+  subgraph Lazy[LazyGraphRAG-style]
+    L1[Link noun phrases<br/>no LLM] --> L2[Group into<br/>communities] --> L3[LLM checks up to<br/>40 chunks] --> L4[LLM lists<br/>the facts]
+  end
+  subgraph Hippo[HippoRAG 2]
+    H1[LLM extracts<br/>facts] --> H2[Match question<br/>to facts] --> H3[Spread through<br/>the graph] --> H4[Top 5 passages]
+  end
+  subgraph Agent[Agentic RAG]
+    A1[Embed passages<br/>no LLM] --> A2[LLM picks<br/>a search] --> A3[LLM reads<br/>the results]
+    A3 -->|not enough yet| A2
+  end
+  L4 & H4 & A3 --> Z[LLM writes the answer]
+```
 
-Four questions were put to both systems, using Claude Haiku 5.5 and `bge-m3`.
-This is a smoke test, not a benchmark, and answers can vary between runs.
+## Results
 
-| Question | LazyGraphRAG-style | HippoRAG 2 |
-|---|---|---|
-| Which AWS services did *Is GraphRAG Needed?* use? | Correct | Correct, slightly more detail |
-| Which embedding model did UnWeaver use? | Did not find it, and said so | Correct (Qwen3-Embedding-4B) |
-| How does GraphRAG compare with vector RAG in two of the papers? | Covered both, but missed some scores | Accurate for UnWeaver, retrieved nothing from GraphRAG-Bench |
-| Why does graph RAG underperform? | Drew on all three papers | Drew on one paper |
-| Time per question | 13–22 s | 6–10 s |
+Five questions, three runs each, with Claude Haiku 5.5 and `bge-m3`. This is a
+smoke test, not a benchmark: five questions on three papers cannot rank these
+methods in general.
 
-- The LazyGraphRAG-style system covered more papers on broad questions. HippoRAG 2
-  was faster. Neither fully answered the two-paper comparison.
-- Neither was reliably better on specific facts. In a later check, asking which
-  embedding model *Is GraphRAG Needed?* used, the result flipped: the
-  LazyGraphRAG-style system found it (Amazon Titan Text Embedding v2) and
-  HippoRAG 2 did not.
-- Indexing with HippoRAG 2 used an LLM, at an estimated cost of $0.08 for these
-  papers. The LazyGraphRAG-style index used none. Questions to either use an LLM.
-- The LazyGraphRAG-style results say nothing about Microsoft's own version.
+![Share of expected facts found by each system for each question](docs/images/facts-found.png)
 
-Two problems changed the results enough to be worth knowing about:
+| Question | LazyGraphRAG-style | HippoRAG 2 | Agentic RAG |
+|---|---|---|---|
+| Which AWS services did *Is GraphRAG Needed?* use? (4 facts) | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 |
+| Which embedding model did UnWeaver use? (1) | 0, 0, 0 | 1, 1, 1 | 0, 0, 0 |
+| Which embedding model did *Is GraphRAG Needed?* use? (1) | 1, 1, 1 | 0, 0, 0 | 1, 0, 0 |
+| How did Microsoft's GraphRAG do against vector RAG in UnWeaver and in GraphRAG-Bench? (8 scores) | 1, 4, 4 | 2, 2, 4 | 4, 4, 4 |
+| Why does graph RAG underperform? (3 papers cited) | 2, 2, 2 | 1, 1, 1 | 3, 3, 3 |
+
+Each number is the facts found in one run.
+
+![Average seconds and LLM tokens per question for each system](docs/images/cost-per-question.png)
+
+**What this shows**
+
+- **Agentic RAG did best on the two questions that span papers**, because it can
+  search each paper separately. It was also the fastest, and needs no LLM to index.
+- **No system was reliable on small facts.** Each missed an embedding model that
+  is stated in the text. The agent tended to give up after one or two searches.
+  All three said they could not find it rather than making one up.
+- **No system fully answered the two-paper question.** The agent got all four
+  UnWeaver scores but none of the GraphRAG-Bench ones. HippoRAG 2 found nothing
+  from GraphRAG-Bench. The LazyGraphRAG-style system found up to two.
+- **The LazyGraphRAG-style system was the slowest and used the most tokens**,
+  because it checks up to 40 chunks one at a time. Some of its answers also
+  contradicted themselves, for example calling 49.29 better than 58.76 and then
+  correcting it.
+
+**How it was scored.** `eval/questions.json` lists the names and numbers expected
+in each answer, and `eval/run.py` checks whether they appear. It does not catch
+wrong statements elsewhere in an answer. For the last question it only checks
+which papers are cited, not how good the reasons are. The other four questions
+were also used while building the two graph systems; the third was added after a
+surprising result. Every answer is in [`eval/results.json`](eval/results.json).
+
+**Not quite like for like.** HippoRAG 2 and agentic RAG share the same 3,000-character
+passages; the LazyGraphRAG-style system uses 200-token chunks. Its results say
+nothing about Microsoft's own version.
+
+## The graphs
+
+Each dot is a name or phrase, coloured by the paper it came from.
+
+![LazyGraphRAG-style graph, with the three papers in separate clusters joined by shared terms](docs/images/lazygraphrag-graph.png)
+
+![HippoRAG 2 graph, with GraphRAG and RAG as hubs joining the papers](docs/images/hipporag2-graph.png)
+
+| Index | Pieces of text | Graph | LLM cost to build |
+|---|---|---|---|
+| LazyGraphRAG-style | 278 of 200 tokens | 850 phrases, 8,317 links, 216 communities | None |
+| HippoRAG 2 | 78 of about 3,000 characters | 955 phrases, 1,574 facts | About $0.08 (estimate) |
+| Agentic RAG | The same 78 | None | None |
+
+## Lessons
 
 - **Label every chunk with its source.** Without paper names on the chunks, the
   LazyGraphRAG-style system credited one paper's embedding model to another.
 - **Tell the model to extract, not reply.** HippoRAG 2 sends each passage as a
   bare chat message. Claude summarised 28 of them instead of extracting
   entities, and indexing failed until `hipporag2/rag.py` reworded the prompts.
-
-| Index | Chunks | Graph |
-|---|---|---|
-| HippoRAG 2 | 78 of about 3,000 characters | 955 phrases, 1,574 facts |
-| LazyGraphRAG-style | 278 of 200 tokens | about 216 communities over 4 levels |
 
 ## Set up
 
@@ -68,7 +119,7 @@ Built and tested on an Intel Mac only. See [Other machines](#other-machines).
    - `LLM_PROVIDER=local` uses `gemma4:e2b`; run `ollama pull gemma4:e2b`
      first. It is slow on a CPU: one small question to an early version of the
      LazyGraphRAG-style system took about 3 minutes and missed the answer.
-     HippoRAG 2 has not been tested this way.
+     HippoRAG 2 and agentic RAG have not been tested this way.
 
 4. Download the papers, which are not included in this repo:
 
@@ -77,11 +128,12 @@ Built and tested on an Intel Mac only. See [Other machines](#other-machines).
          curl -fL -o data/pdfs/$id.pdf https://arxiv.org/pdf/$id
        done
 
-5. Extract the text and build both indexes. uv installs Python 3.11 and the
+5. Extract the text and build the three indexes. uv installs Python 3.11 and the
    packages the first time:
 
        (cd hipporag2 && uv run python ../shared/prepare_text.py && uv run rag.py index)
        (cd lazygraphrag && uv run rag.py index)
+       (cd agenticrag && uv run rag.py index)
 
    On a 2018 Intel Mac mini the LazyGraphRAG-style index took about 6 minutes.
 
@@ -91,12 +143,22 @@ Ollama must be running, unless both your LLM and embeddings are in the cloud.
 
     (cd hipporag2 && uv run rag.py ask "your question")
     (cd lazygraphrag && uv run rag.py ask "your question" --budget 40)
+    (cd agenticrag && uv run rag.py ask "your question" --steps 6)
 
-`--budget` is the most chunks the LLM will check for relevance.
+`--budget` is the most chunks the LLM will check for relevance. `--steps` is the
+most rounds of searching the agent gets.
+
+## Run the evaluation
+
+    python3 eval/run.py          # about 8 minutes; replaces eval/results.json
+    uv run eval/charts.py        # redraws docs/images
+
+Change or add questions in `eval/questions.json`. `python3 eval/run.py --rescore`
+scores the saved answers again without asking anything.
 
 ## Use a cloud embedding model
 
-By default `bge-m3` runs in Ollama. Both systems can use any OpenAI-compatible
+By default `bge-m3` runs in Ollama. All three systems can use any OpenAI-compatible
 embeddings endpoint instead, set in `.env`. Your text and questions are then sent
 to that provider, which charges for them.
 
@@ -155,10 +217,11 @@ gives them an OpenAI-compatible endpoint.
 ### Rebuild the indexes
 
 Vectors from different models cannot be mixed, so after any change of embedding
-model run both index commands again:
+model run the index commands again:
 
     (cd hipporag2 && uv run rag.py index)
     (cd lazygraphrag && uv run rag.py index)
+    (cd agenticrag && uv run rag.py index)
 
 HippoRAG 2 reuses the facts it has already extracted, so this does not repeat
 the LLM cost.
@@ -176,9 +239,9 @@ answers, add it to `PAPERS` in `shared/prepare_text.py`.
 
 ## Other machines
 
-Each `pyproject.toml` pins older packages because newer ones have no Intel Mac
-build, and limits uv to that platform. Elsewhere, remove the `environments` and
-`override-dependencies` lines, then run `uv lock` in each folder. This has not
+The two graph systems' `pyproject.toml` files pin older packages because newer ones have no Intel Mac
+build, and limit uv to that platform. Elsewhere, remove the `environments` and
+`override-dependencies` lines, then run `uv lock` in each of those folders. This has not
 been tested.
 
 ## Papers
