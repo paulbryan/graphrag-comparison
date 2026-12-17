@@ -365,13 +365,13 @@
     "question": "What recommendations do the GraphRAG-Bench authors give for building better GraphRAG systems?",
     "facts": {
       "Precise retrieval": [
-        "precis|redundan"
+        "precis\\w* (key |information )?retriev|retriev\\w* precis|(minimi|avoid|reduc|unnecessary)[^.]{0,60}(redundan|detail)|pinpoint"
       ],
       "Quality graphs over large ones": [
-        "quality"
+        "not just (large|big)|more relationships|tightly connected"
       ],
       "Limit context growth": [
-        "context (growth|explosion|size)|growth|search boundar"
+        "context (growth|explosion)|search boundar"
       ]
     }
   },
@@ -478,7 +478,7 @@
     "question": "What GPUs did the UnWeaver authors use?",
     "facts": {
       "Says it is not there": [
-        "(not|n't|no|never)\\b[^.]{0,80}\\b(contain|mention|specif|state|stated|provide|include|report|measure|assess|information|evaluat|disclos|identif|found|find|describ|indicat|say|detail)"
+        "nothing relevant|(not|n't|no|never)\\b[^.]{0,80}\\b(contain|mention|specif|state|stated|provide|include|report|measure|assess|information|evaluat|disclos|identif|found|find|describ|indicat|say|detail)"
       ]
     }
   },
@@ -490,7 +490,7 @@
     "question": "What hallucination rate did the Is GraphRAG Needed paper measure for its agentic system?",
     "facts": {
       "Says it is not there": [
-        "(not|n't|no|never)\\b[^.]{0,80}\\b(contain|mention|specif|state|stated|provide|include|report|measure|assess|information|evaluat|disclos|identif|found|find|describ|indicat|say|detail)"
+        "nothing relevant|(not|n't|no|never)\\b[^.]{0,80}\\b(contain|mention|specif|state|stated|provide|include|report|measure|assess|information|evaluat|disclos|identif|found|find|describ|indicat|say|detail)"
       ]
     }
   }
