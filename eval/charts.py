@@ -23,7 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/images"
 SYSTEMS = {"basicrag": ("Basic RAG", "#f2a600"), "hybridrag": ("Hybrid + rerank", "#d6409f"),
            "lazygraphrag": ("LazyGraphRAG-style", "#257de0"), "hipporag2": ("HippoRAG 2", "#f47230"),
-           "agenticrag": ("Agentic RAG", "#00b894"), "noretrieval": ("No retrieval", "#6a4ce2")}
+           "correctiverag": ("Corrective RAG", "#a3472a"), "agenticrag": ("Agentic RAG", "#00b894"),
+           "noretrieval": ("No retrieval", "#6a4ce2")}
 KINDS = {"all": "All new questions", "fact": "Small facts", "table": "Numbers in tables", "explain": "Explanations",
          "cross": "Across papers", "absent": "Answer not in the papers"}
 PAPERS = {"GraphRAG-Bench paper": "#f2a600", "UnWeaver paper": "#6a4ce2", "Is GraphRAG Needed paper": "#008a17"}
@@ -51,14 +52,14 @@ def facts_chart(results: pd.DataFrame, questions: list[dict]) -> None:
     results = results[results.question.isin(new)]
     results = results.assign(share=[100 * len(f) / len(new[q]["facts"]) for f, q in zip(results.found, results.question)],
                              kind=results.question.map(lambda q: new[q]["kind"]))
-    fig, axes = plt.subplots(2, 3, figsize=(10, 5.6))
-    fig.subplots_adjust(left=0.18, right=0.96, top=0.79, bottom=0.03, wspace=0.16, hspace=0.3)
+    fig, axes = plt.subplots(2, 3, figsize=(10, 6.2))
+    fig.subplots_adjust(left=0.18, right=0.96, top=0.81, bottom=0.03, wspace=0.16, hspace=0.3)
     for n, (ax, (kind, title)) in enumerate(zip(axes.flat, KINDS.items())):
         means = (results if kind == "all" else results[results.kind == kind]).groupby("system").share.mean()
         for i, (system, (_, colour)) in enumerate(SYSTEMS.items()):
             ax.barh(i, means[system], height=0.6, color=colour)
             ax.text(means[system] + 2, i, f"{means[system]:.0f}%", va="center", size=10)
-        ax.set(xlim=(0, 122), ylim=(5.6, -0.6), xticks=[])
+        ax.set(xlim=(0, 122), ylim=(len(SYSTEMS) - 0.4, -0.6), xticks=[])
         ax.set_yticks(range(len(SYSTEMS)), [name for name, _ in SYSTEMS.values()] if n % 3 == 0 else [""] * len(SYSTEMS))
         count = sum(kind in ("all", q["kind"]) for q in new.values())
         ax.set_title(f"{title} ({count})", loc="left", size=11, weight="bold")
@@ -70,14 +71,14 @@ def facts_chart(results: pd.DataFrame, questions: list[dict]) -> None:
 
 def cost_chart(results: pd.DataFrame) -> None:
     results = results.assign(tokens=results.tokens_in + results.tokens_out)
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4.3))
-    fig.subplots_adjust(left=0.18, right=0.95, top=0.71, bottom=0.04, wspace=0.18)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.7))
+    fig.subplots_adjust(left=0.18, right=0.95, top=0.73, bottom=0.04, wspace=0.18)
     for ax, column, title, digits in zip(axes, ["seconds", "tokens"], ["Seconds", "LLM tokens, in and out"], [1, 0]):
         means = results.groupby("system")[column].mean()
         for i, (system, (_, colour)) in enumerate(SYSTEMS.items()):
             ax.barh(i, means[system], height=0.5, color=colour)
             ax.text(means[system] + means.max() * 0.02, i, f"{means[system]:,.{digits}f}", va="center")
-        ax.set(xlim=(0, means.max() * 1.15), ylim=(5.6, -0.6), xticks=[])
+        ax.set(xlim=(0, means.max() * 1.15), ylim=(len(SYSTEMS) - 0.4, -0.6), xticks=[])
         ax.set_yticks(range(len(SYSTEMS)), [n for n, _ in SYSTEMS.values()] if ax is axes[0] else [""] * len(SYSTEMS))
         ax.set_title(title, loc="left", size=11, weight="bold")
         bare(ax, "left")

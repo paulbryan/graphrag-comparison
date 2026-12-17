@@ -1,4 +1,4 @@
-"""Model settings and a small chat helper used by both systems."""
+"""Model settings and a small chat helper used by every system."""
 import json
 import os
 from pathlib import Path
