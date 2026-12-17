@@ -10,4 +10,4 @@ lazygraphrag/input/
 *.log
 graft/.cache/
 data/pdfs/
-agenticrag/index/
+data/vectors/

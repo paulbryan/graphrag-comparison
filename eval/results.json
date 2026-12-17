@@ -617,5 +617,207 @@
    "Draws on UnWeaver",
    "Draws on Is GraphRAG Needed"
   ]
+ },
+ {
+  "system": "basicrag",
+  "question": "aws",
+  "repeat": 1,
+  "answer": "The paper used the following AWS services:\n\n- **Knowledge graph:** Amazon Neptune Analytics. The STaRK-Prime entities and relations were imported into an Amazon Neptune Analytics Graph in openCypher format, and LlamaIndex was used to load it into a property graph index [Is GraphRAG Needed paper]. For Scenario 4, Amazon Neptune Analytics was also used as the vector store with the pre-defined GraphRAG process in Bedrock Knowledge Bases [Is GraphRAG Needed paper].\n- **Document retrieval:** Amazon Bedrock Knowledge Bases, with Amazon Titan Text Embedding v2 for embeddings and Amazon OpenSearch Serverless as the vector store [Is GraphRAG Needed paper].\n- **Agentic RAG:** The agent implementations used Strands Agents (AWS, 2025) as the framework [Is GraphRAG Needed paper].",
+  "seconds": 4.1,
+  "calls": 1,
+  "tokens_in": 5186,
+  "tokens_out": 324,
+  "found": [
+   "Neptune Analytics",
+   "Bedrock Knowledge Bases",
+   "Titan Text Embedding v2",
+   "OpenSearch Serverless"
+  ]
+ },
+ {
+  "system": "basicrag",
+  "question": "unweaver_embedder",
+  "repeat": 1,
+  "answer": "The provided context does not say which embedding model the UnWeaver paper used. It mentions that entities are embedded \"using a specified embedder E\" into an l-dimensional vector space, but it does not name the specific model [UnWeaver paper].",
+  "seconds": 6.2,
+  "calls": 1,
+  "tokens_in": 5521,
+  "tokens_out": 77,
+  "found": []
+ },
+ {
+  "system": "basicrag",
+  "question": "needed_embedder",
+  "repeat": 1,
+  "answer": "The provided context does not specify which embedding model the \"Is GraphRAG Needed\" paper used. The excerpts from that paper discuss the experimental setup only in terms of the LLM, stating that \"all experiments use a single LLM (Anthropic Claude 3.7 Sonnet)\" [Is GraphRAG Needed paper], but they do not name an embedding model.\n\nThe embedding model \"bge-large-en-v1.5\" is mentioned in the context, but it appears in the GraphRAG-Bench paper's configuration section, not the \"Is GraphRAG Needed\" paper [GraphRAG-Bench paper].",
+  "seconds": 7.6,
+  "calls": 1,
+  "tokens_in": 5405,
+  "tokens_out": 205,
+  "found": []
+ },
+ {
+  "system": "basicrag",
+  "question": "two_papers",
+  "repeat": 1,
+  "answer": "In the UnWeaver paper, GraphRAG performed worse than plain VectorRAG on every dataset. In Table 1, GraphRAG's mean Factual Correctness was 0.3092 on COVID-QA versus 0.3790 for VectorRAG, 0.3424 versus 0.4793 on eManual, 0.2847 versus 0.3218 on Tech-QA, and 0.1353 versus 0.2007 on MuSiQue [UnWeaver paper]. The paper states that GraphRAG always occupies the last place among the compared methods, and that VectorRAG was the main competitor across these datasets [UnWeaver paper].\n\nThe context does not contain any information about GraphRAG-Bench, so I cannot say how GraphRAG and plain vector RAG compared on that benchmark.",
+  "seconds": 3.9,
+  "calls": 1,
+  "tokens_in": 5893,
+  "tokens_out": 269,
+  "found": [
+   "UnWeaver, COVID-QA",
+   "UnWeaver, eManual",
+   "UnWeaver, Tech-QA",
+   "UnWeaver, MuSiQue"
+  ]
+ },
+ {
+  "system": "basicrag",
+  "question": "broad",
+  "repeat": 1,
+  "answer": "The papers give several reasons for GraphRAG underperforming:\n\n1. **Redundant or noisy information on simpler queries:** For simple fact retrieval, GraphRAG's extra graph-based processing may introduce redundant or noisy information, degrading answer quality [GraphRAG-Bench paper].\n\n2. **Fragmented knowledge retrieval:** GraphRAG's fragmented knowledge retrieval can hurt broad-scope generation, reducing evidence coverage on creative tasks [GraphRAG-Bench paper].\n\n3. **Poor performance on real-world tasks:** Prior studies report GraphRAG frequently underperforms traditional RAG on many real-world tasks, such as a 13.4% lower accuracy on Natural Questions and a 16.6% accuracy drop on time-sensitive queries [GraphRAG-Bench paper].\n\n4. **Latency cost:** Graph retrieval improved multi-hop reasoning depth but introduced about 2.3× higher latency on average [GraphRAG-Bench paper].\n\n5. **Uncontrolled context growth:** Unlike traditional RAG's fixed context from vector search, GraphRAG retrieves entities, relationships, and text snippets, risking sudden context explosion and higher reasoning costs [GraphRAG-Bench paper].\n\n6. **Graph quality rather than size:** More relationships do not equal better performance; optimal graphs need tightly connected communities [GraphRAG-Bench paper].\n\n7. **Retrieval-generation gap:** Expanded retrieval does not translate proportionally into generation improvements, driven by positional attention decay, LLM preference for canonical entities over exhaustive enumeration, and query-induced cardinality expectations that suppress multi-entity extraction [Is GraphRAG Needed paper].",
+  "seconds": 4.1,
+  "calls": 1,
+  "tokens_in": 7090,
+  "tokens_out": 607,
+  "found": [
+   "Draws on GraphRAG-Bench",
+   "Draws on Is GraphRAG Needed"
+  ]
+ },
+ {
+  "system": "basicrag",
+  "question": "aws",
+  "repeat": 2,
+  "answer": "The paper used the following AWS services:\n\n- **Knowledge graph:** Amazon Neptune Analytics. The STaRK-Prime entities and relations were imported into an Amazon Neptune Analytics Graph in openCypher format, and LlamaIndex was used to load it into a property graph index [Is GraphRAG Needed paper]. Amazon Neptune Analytics was also used as the vector store for the computed knowledge graph experiment (Scenario 4) [Is GraphRAG Needed paper].\n- **Document retrieval:** Amazon Bedrock Knowledge Bases, with Amazon Titan Text Embedding v2 for embeddings and Amazon OpenSearch Serverless as the vector store [Is GraphRAG Needed paper].\n- **Agentic RAG:** The agent implementations used Strands Agents (AWS, 2025) as the framework [Is GraphRAG Needed paper].",
+  "seconds": 3.0,
+  "calls": 1,
+  "tokens_in": 5186,
+  "tokens_out": 309,
+  "found": [
+   "Neptune Analytics",
+   "Bedrock Knowledge Bases",
+   "Titan Text Embedding v2",
+   "OpenSearch Serverless"
+  ]
+ },
+ {
+  "system": "basicrag",
+  "question": "unweaver_embedder",
+  "repeat": 2,
+  "answer": "The provided context does not specify which embedding model the UnWeaver paper used. It only refers generically to \"a specified embedder E\" and to embedding entity descriptions into an l-dimensional vector space [UnWeaver paper], without naming a particular model.",
+  "seconds": 2.6,
+  "calls": 1,
+  "tokens_in": 5521,
+  "tokens_out": 82,
+  "found": []
+ },
+ {
+  "system": "basicrag",
+  "question": "needed_embedder",
+  "repeat": 2,
+  "answer": "The provided context does not state which embedding model the \"Is GraphRAG Needed\" paper used. It mentions that the study was conducted on STaRK-Prime with Anthropic Claude 3.7 Sonnet as the single LLM [Is GraphRAG Needed paper], but no embedding model is named in those excerpts. The bge-large-en-v1.5 embedding model is mentioned only in the GraphRAG-Bench paper's configuration section [GraphRAG-Bench paper], so that should not be attributed to the \"Is GraphRAG Needed\" paper based on this context.",
+  "seconds": 2.5,
+  "calls": 1,
+  "tokens_in": 5405,
+  "tokens_out": 193,
+  "found": []
+ },
+ {
+  "system": "basicrag",
+  "question": "two_papers",
+  "repeat": 2,
+  "answer": "In the UnWeaver paper, Microsoft's GraphRAG performed worse than plain VectorRAG on every dataset. Table 1 reports the following Factual Correctness means: COVID-QA, GraphRAG 0.3092 vs. VectorRAG 0.3790; eManual, 0.3424 vs. 0.4793; Tech-QA, 0.2847 vs. 0.3218; MuSiQue, 0.1353 vs. 0.2007 [UnWeaver paper]. The paper also states that GraphRAG always occupies the last place among the compared methods, and that VectorRAG was the main competitor to UnWeaver across these datasets [UnWeaver paper].\n\nThe context does not contain any information about GraphRAG-Bench, so I cannot say how GraphRAG and plain vector RAG performed there.",
+  "seconds": 3.2,
+  "calls": 1,
+  "tokens_in": 5893,
+  "tokens_out": 278,
+  "found": [
+   "UnWeaver, COVID-QA",
+   "UnWeaver, eManual",
+   "UnWeaver, Tech-QA",
+   "UnWeaver, MuSiQue"
+  ]
+ },
+ {
+  "system": "basicrag",
+  "question": "broad",
+  "repeat": 2,
+  "answer": "The papers give several reasons for GraphRAG underperforming:\n\n1. **Redundant or noisy information on simple queries.** For simple fact retrieval, basic RAG is comparable to or better than GraphRAG, because the extra graph-based processing \"may introduce redundant or noisy information for simpler queries, degrading answer quality\" [GraphRAG-Bench paper].\n\n2. **Poor performance on real-world tasks in prior studies.** Recent studies report that GraphRAG models frequently underperform traditional RAG on many real-world tasks, with one showing 13.4% lower accuracy than vanilla RAG on Natural Questions and a 16.6% accuracy drop on time-sensitive queries, and graph retrieval adding 2.3× higher latency [GraphRAG-Bench paper].\n\n3. **Fragmented knowledge retrieval.** On creative tasks, GraphRAG's \"fragmented knowledge retrieval\" is said to complicate broad-scope generation, which lowers evidence coverage relative to basic RAG [GraphRAG-Bench paper].\n\n4. **Excess relationships rather than quality graph structure.** More relationships do not equal better performance; optimal graphs need tightly connected communities, and GraphRAG's unbounded retrieval of entities, relationships, and text snippets risks sudden context explosion and higher reasoning costs [GraphRAG-Bench paper].\n\n5. **Retrieval-generation gap.** In a separate analysis, expanded retrieval does not translate into proportional generation gains, attributed to positional attention decay (entities appearing later in context are extracted less often), LLM preference for canonical entities over exhaustive enumeration, and query-induced cardinality expectations that suppress multi-entity extraction [Is GraphRAG Needed paper].",
+  "seconds": 3.8,
+  "calls": 1,
+  "tokens_in": 7090,
+  "tokens_out": 600,
+  "found": [
+   "Draws on GraphRAG-Bench",
+   "Draws on Is GraphRAG Needed"
+  ]
+ },
+ {
+  "system": "basicrag",
+  "question": "aws",
+  "repeat": 3,
+  "answer": "The paper used the following AWS services:\n\n- **Knowledge graph:** Amazon Neptune Analytics. The STaRK-PRIME entities and relations were imported into a Neptune Analytics graph in openCypher format, and LlamaIndex was used to load it into a property graph index [Is GraphRAG Needed paper].\n- **Document retrieval:** Amazon Bedrock Knowledge Bases, with Amazon Titan Text Embedding v2 for embeddings and Amazon OpenSearch Serverless as the vector store [Is GraphRAG Needed paper].\n- **Computed-KG scenario (Scenario 4):** Amazon Neptune Analytics as the vector store, using the predefined GraphRAG process in Bedrock Knowledge Bases [Is GraphRAG Needed paper].\n- **Agentic RAG:** Strands Agents (an AWS framework) was used to implement the agentic RAG experiments [Is GraphRAG Needed paper].",
+  "seconds": 3.0,
+  "calls": 1,
+  "tokens_in": 5186,
+  "tokens_out": 331,
+  "found": [
+   "Neptune Analytics",
+   "Bedrock Knowledge Bases",
+   "Titan Text Embedding v2",
+   "OpenSearch Serverless"
+  ]
+ },
+ {
+  "system": "basicrag",
+  "question": "unweaver_embedder",
+  "repeat": 3,
+  "answer": "The provided context does not specify which embedding model the UnWeaver paper used. The paper refers to an embedder generically as \"E\" (mapping entity descriptions into an l-dimensional vector space) and discusses cosine similarity and ANN search, but it does not name a particular embedding model in the excerpts given. [UnWeaver paper]",
+  "seconds": 2.3,
+  "calls": 1,
+  "tokens_in": 5521,
+  "tokens_out": 110,
+  "found": []
+ },
+ {
+  "system": "basicrag",
+  "question": "needed_embedder",
+  "repeat": 3,
+  "answer": "The provided context does not state which embedding model the \"Is GraphRAG Needed\" paper used. That paper's excerpts mention only that experiments used Anthropic Claude 3.7 Sonnet as the single LLM [Is GraphRAG Needed paper], but no embedding model is named in those passages. The embedding model (bge-large-en-v1.5) appears in the configuration details of the GraphRAG-Bench paper, not the \"Is GraphRAG Needed\" paper [GraphRAG-Bench paper].",
+  "seconds": 2.4,
+  "calls": 1,
+  "tokens_in": 5405,
+  "tokens_out": 172,
+  "found": []
+ },
+ {
+  "system": "basicrag",
+  "question": "two_papers",
+  "repeat": 3,
+  "answer": "In the UnWeaver paper, Microsoft's GraphRAG performed worse than plain vector RAG (VectorRAG) on every dataset in the QA evaluation. GraphRAG had the lowest Factual Correctness (FC) of the RAG methods on all datasets, and the paper notes that VectorRAG was the main competitor across these datasets [UnWeaver paper]. For example, on COVID-QA GraphRAG scored 0.3092 versus 0.3790 for VectorRAG, and on MuSiQue it scored 0.1353 versus 0.2007 [UnWeaver paper]. The paper also observes that GraphRAG's heavy reliance on transformed output can leave its FC lower than the ClosedBook baseline (no retrieved context) [UnWeaver paper].\n\nThe provided context does not contain any information about GraphRAG-Bench, so I cannot say how GraphRAG performed against plain vector RAG there.",
+  "seconds": 3.2,
+  "calls": 1,
+  "tokens_in": 5893,
+  "tokens_out": 315,
+  "found": [
+   "UnWeaver, COVID-QA",
+   "UnWeaver, MuSiQue"
+  ]
+ },
+ {
+  "system": "basicrag",
+  "question": "broad",
+  "repeat": 3,
+  "answer": "The papers give several reasons for graph-based RAG (GraphRAG) underperforming:\n\n1. **Redundant or noisy information on simpler queries.** The GraphRAG-Bench paper notes that for simple fact retrieval, GraphRAG's extra graph-based processing \"may introduce redundant or noisy information for simpler queries, degrading answer quality\" [GraphRAG-Bench paper].\n\n2. **Fragmented knowledge retrieval.** On creative generation, the GraphRAG-Bench paper suggests GraphRAG's \"fragmented knowledge retrieval\" hurts broad-scope generation, which is why RAG covers more evidence [GraphRAG-Bench paper].\n\n3. **Lower accuracy and higher latency in prior studies.** The GraphRAG-Bench paper cites prior work reporting that GraphRAG achieves 13.4% lower accuracy than vanilla RAG on Natural Questions, with a 16.6% accuracy drop on time-sensitive queries, and that graph retrieval adds 2.3× higher average latency [GraphRAG-Bench paper].\n\n4. **Unmanaged context growth.** The GraphRAG-Bench paper says GraphRAG retrieves entities, relationships, and raw text snippets, \"risking sudden context explosion and high reasoning costs\" [GraphRAG-Bench paper].\n\n5. **Poor graph quality.** The same paper argues that \"more relationships ≠ better performance\" and that optimal graphs need tightly connected communities [GraphRAG-Bench paper].\n\n6. **Retrieval-generation gap.** The \"Is GraphRAG Needed\" paper finds that expanded retrieval does not translate into proportional generation gains. Its explanations include positional attention decay (extracted entities appear earlier by token position, with extraction rates falling sharply with position), LLM preference for canonical entities over exhaustive enumeration, and query-induced cardinality expectations that suppress multi-entity extraction [Is GraphRAG Needed paper].\n\nThe \"Is GraphRAG Needed\" paper also argues that retr",
+  "seconds": 4.2,
+  "calls": 1,
+  "tokens_in": 7090,
+  "tokens_out": 700,
+  "found": [
+   "Draws on GraphRAG-Bench",
+   "Draws on Is GraphRAG Needed"
+  ]
  }
 ]
