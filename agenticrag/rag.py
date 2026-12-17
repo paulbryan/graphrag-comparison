@@ -133,6 +133,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.command == "index":
         index()
+    elif args.steps < 0:
+        parser.error("--steps cannot be negative")
     else:
         ask(" ".join(args.question), args.steps)
 
