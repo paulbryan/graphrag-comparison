@@ -1,0 +1,90 @@
+"""Ask every system every question and score the answers.
+
+    python3 eval/run.py [--repeats 3]    ask, score and save eval/results.json
+    python3 eval/run.py --rescore        score the saved answers again
+
+A fact counts as found when all of its patterns (in questions.json) appear in the
+answer. That checks for the right names and numbers, not for wrong statements
+elsewhere in the answer. For the "broad" question it only checks which papers
+are cited.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RESULTS = ROOT / "eval/results.json"
+SYSTEMS = ["lazygraphrag", "hipporag2", "agenticrag"]
+# HippoRAG 2 remembers LLM replies, which would make repeats look fast and free.
+CACHE = ROOT / "hipporag2/index/llm_cache"
+
+
+def found(answer: str, facts: dict) -> list[str]:
+    return [name for name, patterns in facts.items()
+            if all(re.search(p, answer, re.IGNORECASE) for p in patterns)]
+
+
+def ask(system: str, question: str, work: Path) -> dict:
+    log = work / "usage.jsonl"
+    log.unlink(missing_ok=True)
+    start = time.time()
+    run = subprocess.run(["uv", "run", "--frozen", "rag.py", "ask", question], cwd=ROOT / system,
+                         env={**os.environ, "USAGE_LOG": str(log)}, capture_output=True, text=True, check=False)
+    seconds = round(time.time() - start, 1)
+    if run.returncode:
+        raise SystemExit(f"{system} failed on {question!r}:\n{run.stderr[-2000:]}")
+    calls = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+    _, marker, answer = run.stdout.partition("\nAnswer:\n")
+    return {"answer": (answer if marker else run.stdout).strip(), "seconds": seconds, "calls": len(calls),
+            "tokens_in": sum(c["in"] for c in calls), "tokens_out": sum(c["out"] for c in calls)}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--rescore", action="store_true")
+    args = parser.parse_args()
+    questions = {q["id"]: q for q in json.loads((ROOT / "eval/questions.json").read_text())}
+
+    if args.rescore:
+        results = json.loads(RESULTS.read_text())
+    else:
+        results = []
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder)
+            kept = work / "llm_cache"
+            if CACHE.exists():
+                shutil.copytree(CACHE, kept)
+            try:
+                for repeat in range(args.repeats):
+                    for q in questions.values():
+                        for system in SYSTEMS:
+                            shutil.rmtree(CACHE, ignore_errors=True)
+                            results.append({"system": system, "question": q["id"], "repeat": repeat + 1,
+                                            **ask(system, q["question"], work)})
+                            print(repeat + 1, q["id"], system, results[-1]["seconds"], "s", flush=True)
+            finally:
+                if kept.exists():
+                    shutil.rmtree(CACHE, ignore_errors=True)
+                    shutil.copytree(kept, CACHE)
+
+    for r in results:
+        r["found"] = found(r["answer"], questions[r["question"]]["facts"])
+    RESULTS.write_text(json.dumps(results, indent=1, ensure_ascii=False) + "\n")
+
+    for q in questions.values():
+        print(f"\n{q['label']} (of {len(q['facts'])})")
+        for system in SYSTEMS:
+            runs = [r for r in results if r["system"] == system and r["question"] == q["id"]]
+            print(f"  {system:13}", [len(r["found"]) for r in runs], [r["seconds"] for r in runs],
+                  [r["tokens_in"] + r["tokens_out"] for r in runs])
+
+
+if __name__ == "__main__":
+    main()

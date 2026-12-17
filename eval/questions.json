@@ -1,0 +1,50 @@
+[
+  {
+    "id": "aws",
+    "label": "AWS services",
+    "question": "Which AWS services did the Is GraphRAG Needed paper use for its knowledge graph and document retrieval?",
+    "facts": {
+      "Neptune Analytics": ["neptune"],
+      "Bedrock Knowledge Bases": ["bedrock knowledge base"],
+      "Titan Text Embedding v2": ["titan"],
+      "OpenSearch Serverless": ["opensearch"]
+    }
+  },
+  {
+    "id": "unweaver_embedder",
+    "label": "UnWeaver's embedder",
+    "question": "Which embedding model did the UnWeaver paper use?",
+    "facts": {"Qwen3-Embedding-4B": ["qwen3-embedding-4b"]}
+  },
+  {
+    "id": "needed_embedder",
+    "label": "Other paper's embedder",
+    "question": "Which embedding model did the Is GraphRAG Needed paper use?",
+    "facts": {"Titan Text Embedding v2": ["titan"]}
+  },
+  {
+    "id": "two_papers",
+    "label": "Scores in two papers",
+    "question": "How did Microsoft's GraphRAG perform against plain vector RAG in the UnWeaver paper and in GraphRAG-Bench?",
+    "facts": {
+      "UnWeaver, COVID-QA": ["0?\\.309|30\\.9", "0?\\.379|37\\.9"],
+      "UnWeaver, eManual": ["0?\\.342|34\\.2", "0?\\.479|47\\.9"],
+      "UnWeaver, Tech-QA": ["0?\\.28[45]|28\\.5", "0?\\.32[12]|32\\.2"],
+      "UnWeaver, MuSiQue": ["0?\\.135|13\\.5", "0?\\.20[01]|20\\.1"],
+      "Bench, novel, fact retrieval": ["49\\.(29|3)", "58\\.(76|8)|60\\.9"],
+      "Bench, novel, complex reasoning": ["50\\.9", "41\\.(35|4)|42\\.9"],
+      "Bench, medical, fact retrieval": ["38\\.6", "63\\.7|64\\.7"],
+      "Bench, medical, complex reasoning": ["47\\.0", "57\\.6|58\\.6"]
+    }
+  },
+  {
+    "id": "broad",
+    "label": "Why graph RAG underperforms",
+    "question": "What are the main reasons these papers give for graph-based RAG underperforming?",
+    "facts": {
+      "Draws on GraphRAG-Bench": ["\\[[^\\]]*graphrag-bench"],
+      "Draws on UnWeaver": ["\\[[^\\]]*unweaver"],
+      "Draws on Is GraphRAG Needed": ["\\[[^\\]]*is graphrag needed"]
+    }
+  }
+]

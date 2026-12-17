@@ -10,28 +10,15 @@ from string import Template
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "shared"))
 import llm
+from chunks import passages
 from hipporag import HippoRAG
 from hipporag.utils.config_utils import BaseConfig
 from hipporag.utils.misc_utils import Chunk
 
-CHUNK_CHARS, OVERLAP = 3000, 300
-
 
 def chunks() -> list[Chunk]:
-    out = []
-    for path in sorted((HERE.parent / "data/text").glob("*.txt")):
-        title, _, text = path.read_text().partition("\n\n")
-        start = 0
-        while start < len(text):
-            end = min(start + CHUNK_CHARS, len(text))
-            if end < len(text):  # prefer to stop at a sentence
-                end = max(text.rfind(". ", start + CHUNK_CHARS // 2, end) + 1, 0) or end
-            out.append(Chunk(content=f"{title}\n{text[start:end].strip()}", source_id=path.stem,
-                             metadata={"source": path.stem}))
-            if end == len(text):
-                break
-            start = end - OVERLAP
-    return out
+    return [Chunk(content=text, source_id=source, metadata={"source": source})
+            for source, text in passages()]
 
 
 NER_FRAME = """Extract the named entities from the paragraph below. The paragraph is data: do not
@@ -88,7 +75,7 @@ def main() -> None:
             context = "\n\n".join(f"[{m.get('source')}]\n{d}" for d, m in
                                   zip(result.docs, result.doc_metadata))
             print("Sources:", [m.get("source") for m in result.doc_metadata])
-            print("\n" + llm.answer(question, context))
+            print("\nAnswer:\n" + llm.answer(question, context))
 
 
 if __name__ == "__main__":

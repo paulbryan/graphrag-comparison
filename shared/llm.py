@@ -1,8 +1,10 @@
 """Model settings and a small chat helper used by both systems."""
+import json
 import os
 from pathlib import Path
 
 from openai import OpenAI
+from openai.resources.chat.completions import Completions
 
 ROOT = Path(__file__).resolve().parent.parent
 OLLAMA_URL = "http://localhost:11434/v1"
@@ -53,6 +55,23 @@ chat_client = OpenAI(
     base_url=BASE_URL, api_key=os.environ[API_KEY_ENV] if API_KEY_ENV else "ollama", timeout=900)
 embed_client = OpenAI(
     base_url=EMBEDDING_URL, api_key=os.environ["EMBEDDING_API_KEY"], timeout=900)
+
+
+def log_usage(path: str) -> None:
+    """Append the tokens used by every chat call in this process to a file, one
+    JSON object per line. Patches the client class so HippoRAG's calls count too."""
+    create = Completions.create
+
+    def logged(*args, **kwargs):
+        reply = create(*args, **kwargs)
+        with open(path, "a") as file:
+            file.write(json.dumps({"in": reply.usage.prompt_tokens, "out": reply.usage.completion_tokens}) + "\n")
+        return reply
+    Completions.create = logged
+
+
+if os.getenv("USAGE_LOG"):  # set by eval/run.py
+    log_usage(os.environ["USAGE_LOG"])
 
 
 def chat(prompt: str, max_tokens: int = 700) -> str:

@@ -152,7 +152,7 @@ def ask(question: str, budget: int) -> None:
         print(f"{len(relevant)} of {tested} chunks tested were relevant:",
               units.loc[relevant, "source"].value_counts().to_dict())
         facts = claims(question, relevant, units, communities, pool) if relevant else ""
-    print("\n" + (llm.answer(question, facts) if facts else "Nothing relevant was found."))
+    print("\nAnswer:\n" + (llm.answer(question, facts) if facts else "Nothing relevant was found."))
 
 
 def main() -> None:
