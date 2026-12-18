@@ -21,7 +21,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "eval/results.json"
-SYSTEMS = ["basicrag", "hybridrag", "lazygraphrag", "hipporag2", "correctiverag", "agenticrag", "noretrieval"]
+SYSTEMS = ["basicrag", "hybridrag", "lazygraphrag", "hipporag2", "light-rag", "correctiverag", "decomprag",
+           "agenticrag", "noretrieval", "basicrag-ctx", "hybridrag-ctx", "correctiverag-ctx", "agenticrag-ctx"]
+# A name ending in -ctx is the same folder run on the contextual retrieval index.
+CONTEXTUAL = "-ctx"
 KINDS = ["fact", "table", "explain", "cross", "absent"]
 # HippoRAG 2 remembers LLM replies, which would make repeats look fast and free.
 CACHE = ROOT / "hipporag2/index/llm_cache"
@@ -46,8 +49,10 @@ def ask(system: str, question: str, work: Path) -> dict:
     log = work / "usage.jsonl"
     log.unlink(missing_ok=True)
     start = time.time()
-    run = subprocess.run(["uv", "run", "--frozen", "rag.py", "ask", question], cwd=ROOT / system,
-                         env={**os.environ, "USAGE_LOG": str(log)}, capture_output=True, text=True, check=False)
+    folder = system.removesuffix(CONTEXTUAL)
+    env = {**os.environ, "USAGE_LOG": str(log), "VECTOR_INDEX": "contextual" if folder != system else "plain"}
+    run = subprocess.run(["uv", "run", "--frozen", "rag.py", "ask", question], cwd=ROOT / folder,
+                         env=env, capture_output=True, text=True, check=False)
     seconds = round(time.time() - start, 1)
     if run.returncode:
         raise SystemExit(f"{system} failed on {question!r}:\n{run.stderr[-2000:]}")
@@ -97,16 +102,16 @@ def main() -> None:
         print(f"\n{q['label']} (of {len(q['facts'])})")
         for system in SYSTEMS:
             runs = [r for r in results if r["system"] == system and r["question"] == q["id"]]
-            print(f"  {system:13}", [len(r["found"]) for r in runs], [r["seconds"] for r in runs],
+            print(f"  {system:18}", [len(r["found"]) for r in runs], [r["seconds"] for r in runs],
                   [r["tokens_in"] + r["tokens_out"] for r in runs])
 
     print("\nAverage share of the facts found, new questions only")
-    print(" " * 14, *(f"{kind:>8}" for kind in [*KINDS, "all"]))
+    print(" " * 19, *(f"{kind:>8}" for kind in [*KINDS, "all"]))
     for system in SYSTEMS:
         shares = {kind: [len(r["found"]) / len(questions[r["question"]]["facts"]) for r in results
                          if r["system"] == system and questions[r["question"]]["set"] == "new"
                          and kind in (questions[r["question"]]["kind"], "all")] for kind in [*KINDS, "all"]}
-        print(f"  {system:12}", *(f"{sum(v) / len(v):8.0%}" if v else f"{'-':>8}" for v in shares.values()))
+        print(f"  {system:17}", *(f"{sum(v) / len(v):8.0%}" if v else f"{'-':>8}" for v in shares.values()))
 
 
 if __name__ == "__main__":

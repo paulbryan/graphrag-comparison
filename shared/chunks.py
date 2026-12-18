@@ -1,4 +1,4 @@
-"""Split data/text into overlapping passages. Used by hipporag2 and agenticrag."""
+"""Split data/text into overlapping passages. Used by hipporag2, lightrag and the systems in shared/vectors.py."""
 from pathlib import Path
 
 TEXT = Path(__file__).resolve().parent.parent / "data/text"

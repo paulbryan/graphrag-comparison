@@ -50,7 +50,7 @@ def rerank(question: str, texts: list[str], top: int) -> list[int]:
 
 def ask(question: str, top: int, pool: int) -> None:
     index = vectors.VectorIndex()
-    scores = BM25Okapi([words(text) for _, text in index.passages]).get_scores(words(question))
+    scores = BM25Okapi([words(text) for text in index.search_texts]).get_scores(words(question))
     by_keyword = sorted((i for i in range(len(scores)) if scores[i] > 0), key=lambda i: -scores[i])
     candidates = [index.passages[i] for i in fuse(index.rank(question), by_keyword)[:pool]]
     chosen = [candidates[i] for i in rerank(question, [text for _, text in candidates], top)]
