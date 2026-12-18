@@ -23,8 +23,12 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/images"
 SYSTEMS = {"basicrag": ("Basic RAG", "#f2a600"), "hybridrag": ("Hybrid + rerank", "#d6409f"),
            "lazygraphrag": ("LazyGraphRAG-style", "#257de0"), "hipporag2": ("HippoRAG 2", "#f47230"),
-           "correctiverag": ("Corrective RAG", "#a3472a"), "agenticrag": ("Agentic RAG", "#00b894"),
+           "light-rag": ("LightRAG", "#0aa5c2"), "correctiverag": ("Corrective RAG", "#a3472a"),
+           "decomprag": ("Query decomposition", "#9c27b0"), "agenticrag": ("Agentic RAG", "#00b894"),
            "noretrieval": ("No retrieval", "#6a4ce2")}
+# Systems run on both indexes, and the colours for each index.
+CONTEXTUAL = ["basicrag", "hybridrag", "correctiverag", "agenticrag"]
+INDEXES = {"": ("Plain index", "#9e9e9e"), "-ctx": ("Contextual index", "#257de0")}
 KINDS = {"all": "All new questions", "fact": "Small facts", "table": "Numbers in tables", "explain": "Explanations",
          "cross": "Across papers", "absent": "Answer not in the papers"}
 PAPERS = {"GraphRAG-Bench paper": "#f2a600", "UnWeaver paper": "#6a4ce2", "Is GraphRAG Needed paper": "#008a17"}
@@ -52,8 +56,8 @@ def facts_chart(results: pd.DataFrame, questions: list[dict]) -> None:
     results = results[results.question.isin(new)]
     results = results.assign(share=[100 * len(f) / len(new[q]["facts"]) for f, q in zip(results.found, results.question)],
                              kind=results.question.map(lambda q: new[q]["kind"]))
-    fig, axes = plt.subplots(2, 3, figsize=(10, 6.2))
-    fig.subplots_adjust(left=0.18, right=0.96, top=0.81, bottom=0.03, wspace=0.16, hspace=0.3)
+    fig, axes = plt.subplots(2, 3, figsize=(10, 7.4))
+    fig.subplots_adjust(left=0.2, right=0.96, top=0.84, bottom=0.03, wspace=0.16, hspace=0.3)
     for n, (ax, (kind, title)) in enumerate(zip(axes.flat, KINDS.items())):
         means = (results if kind == "all" else results[results.kind == kind]).groupby("system").share.mean()
         for i, (system, (_, colour)) in enumerate(SYSTEMS.items()):
@@ -71,8 +75,8 @@ def facts_chart(results: pd.DataFrame, questions: list[dict]) -> None:
 
 def cost_chart(results: pd.DataFrame) -> None:
     results = results.assign(tokens=results.tokens_in + results.tokens_out)
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4.7))
-    fig.subplots_adjust(left=0.18, right=0.95, top=0.73, bottom=0.04, wspace=0.18)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 5.6))
+    fig.subplots_adjust(left=0.2, right=0.95, top=0.78, bottom=0.04, wspace=0.18)
     for ax, column, title, digits in zip(axes, ["seconds", "tokens"], ["Seconds", "LLM tokens, in and out"], [1, 0]):
         means = results.groupby("system")[column].mean()
         for i, (system, (_, colour)) in enumerate(SYSTEMS.items()):
@@ -84,6 +88,33 @@ def cost_chart(results: pd.DataFrame) -> None:
         bare(ax, "left")
     heading(fig, "Time and tokens per question", "Average over all questions and runs. Time includes starting the program.")
     fig.savefig(OUT / "cost-per-question.png")
+
+
+def contextual_chart(results: pd.DataFrame, questions: list[dict]) -> None:
+    """Each system on the plain and the contextual index, new questions only."""
+    new = {q["id"]: q for q in questions if q["set"] == "new"}
+    results = results[results.question.isin(new)]
+    results = results.assign(share=[100 * len(f) / len(new[q]["facts"]) for f, q in zip(results.found, results.question)],
+                             kind=results.question.map(lambda q: new[q]["kind"]))
+    fig, axes = plt.subplots(1, 2, figsize=(10, 5.2))
+    fig.subplots_adjust(left=0.18, right=0.96, top=0.7, bottom=0.04, wspace=0.16)
+    for ax, kind in zip(axes, ["all", "cross"]):
+        means = (results if kind == "all" else results[results.kind == kind]).groupby("system").share.mean()
+        for i, system in enumerate(CONTEXTUAL):
+            for j, (suffix, (_, colour)) in enumerate(INDEXES.items()):
+                value = means[system + suffix]
+                ax.barh(i + (j - 0.5) * 0.36, value, height=0.32, color=colour)
+                ax.text(value + 2, i + (j - 0.5) * 0.36, f"{value:.0f}%", va="center", size=10)
+        ax.set(xlim=(0, 122), ylim=(len(CONTEXTUAL) - 0.4, -0.6), xticks=[])
+        ax.set_yticks(range(len(CONTEXTUAL)), [SYSTEMS[s][0] for s in CONTEXTUAL] if ax is axes[0] else [""] * len(CONTEXTUAL))
+        count = sum(kind in ("all", q["kind"]) for q in new.values())
+        ax.set_title(f"{KINDS[kind]} ({count})", loc="left", size=11, weight="bold")
+        bare(ax, "left")
+    heading(fig, "Contextual retrieval: the same systems on a second index",
+            f"Share of the expected facts found. {len(new)} new questions, {results.repeat.max()} runs each.")
+    fig.legend(handles=[Line2D([], [], marker="s", ls="", ms=9, color=c, label=n) for n, c in INDEXES.values()],
+               loc="upper left", bbox_to_anchor=(0.012, 1 - 0.8 / 5.2), ncols=2, frameon=False, handletextpad=0.2)
+    fig.savefig(OUT / "contextual-index.png")
 
 
 def draw_graph(name: str, title: str, subtitle: str, labels: list[str], papers: list[set], edges: list[tuple],
@@ -173,5 +204,8 @@ if __name__ == "__main__":
     saved = ROOT / "eval/results.json"
     if saved.exists():
         data = pd.DataFrame(json.loads(saved.read_text()))
-        facts_chart(data, json.loads((ROOT / "eval/questions.json").read_text()))
-        cost_chart(data)
+        questions = json.loads((ROOT / "eval/questions.json").read_text())
+        main = data[data.system.isin(SYSTEMS)]
+        facts_chart(main, questions)
+        cost_chart(main)
+        contextual_chart(data, questions)
