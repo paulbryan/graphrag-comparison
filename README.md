@@ -70,7 +70,7 @@ This is still a small test: it says little about larger or different collections
 | No retrieval | 99% | 96, 100, 100 | 3.2 | 75,234 |
 | Agentic RAG | 95% | 95, 95, 96 | 4.4 | 12,342 |
 | LazyGraphRAG-style | 90% | 91, 89, 89 | 17.1 | 22,451 |
-| LightRAG | 91% | 90, 92, 90 | 5.7 | 47,648 |
+| LightRAG | 91% | 92, 91, 90 | 5.3 | 47,404 |
 | Corrective RAG | 89% | 89, 91, 88 | 6.1 | 18,355 |
 | Hybrid + rerank | 87% | 87, 84, 89 | 3.5 | 38,603 |
 | Query decomposition | 83% | 81, 83, 87 | 3.4 | 7,760 |
@@ -100,7 +100,7 @@ LightRAG and query decomposition were run later than the others, so compare thei
 - **Agentic RAG was the best of the systems that search**, on either index. It used about a sixth of the
   tokens of no retrieval, and the same index as basic RAG.
 - **Questions across several papers separated the systems most.** The agent found 88%
-  of those facts, LightRAG 76%, corrective RAG 74% and query decomposition 67%. The
+  of those facts, LightRAG and corrective RAG 74% and query decomposition 67%. The
 other four that search found 32% to 46%, because one search
   tends to fill up with passages from one or two papers.
 - **Corrective RAG beat basic RAG but not the agent.** Checking each search and trying
@@ -113,8 +113,8 @@ other four that search found 32% to 46%, because one search
   question. Writing the notes took 2.3 million LLM tokens once, because each of the 78
   passages was sent with its whole paper. It helped the systems that already search
   harder much less: hybrid +1, corrective 0, agentic +1 point.
-- **LightRAG was the best graph system**, at 91%, and second only to the agent on
-  cross-paper questions. It sends a lot to the LLM, about 48,000 tokens a question,
+- **LightRAG was the best graph system**, at 91%, and level with corrective RAG on
+  cross-paper questions. It sends a lot to the LLM, about 47,000 tokens a question,
   because by default it fills the prompt with entities, relations and passages.
 - **Splitting the question helped less than expected.** Query decomposition reached 83%,
   above basic RAG but below hybrid and corrective RAG. It improved cross-paper questions
@@ -137,11 +137,8 @@ other four that search found 32% to 46%, because one search
 | Which AWS services did *Is GraphRAG Needed?* use? (4 facts) | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 |
 | Which embedding model did UnWeaver use? (1) | 0, 0, 0 | 1, 1, 1 | 0, 0, 0 | 1, 1, 1 | 1, 1, 1 | 1, 0, 1 | 0, 0, 0 | 0, 0, 0 | 1, 1, 1 |
 | Which embedding model did *Is GraphRAG Needed?* use? (1) | 0, 0, 0 | 1, 0, 1 | 1, 1, 1 | 0, 0, 0 | 1, 1, 1 | 1, 1, 0 | 0, 0, 0 | 0, 0, 0 | 1, 1, 1 |
-| How did Microsoft's GraphRAG do against vector RAG in two papers? (8 scores) | 4, 2, 4 | 0, 0, 0 | 4, 4, 2 | 2, 2, 2 | 1, 2, 1 | 4, 4, 2 | 4, 2, 4 | 7, 4, 4 | 5, 7, 8 |
-| Why does graph RAG underperform? (3 papers cited) | 2, 2, 2 | 2, 1, 2 | 2, 2, 2 | 1, 1, 1 | 0, 2, 0 | 2, 2, 3 | 3, 3, 3 | 3, 3, 3 | 3, 3, 2 |
-
-LightRAG's low score on the "underperform" question is partly the scoring: its context
-numbers the sources, so the answers often cite "[13]" in place of the paper's name.
+| How did Microsoft's GraphRAG do against vector RAG in two papers? (8 scores) | 4, 2, 4 | 0, 0, 0 | 4, 4, 2 | 2, 2, 2 | 2, 2, 2 | 4, 4, 2 | 4, 2, 4 | 7, 4, 4 | 5, 7, 8 |
+| Why does graph RAG underperform? (3 papers cited) | 2, 2, 2 | 2, 1, 2 | 2, 2, 2 | 1, 1, 1 | 2, 3, 2 | 2, 2, 3 | 3, 3, 3 | 3, 3, 3 | 3, 3, 2 |
 
 Hybrid search scored 0 on the two-paper question because the LLM chose passages that
 describe the results in words over the tables that hold the numbers.
@@ -159,7 +156,9 @@ was run again. The later systems and the contextual index came after that, with 
 
 **Not quite like for like.** Basic, hybrid, corrective, decomposition and agentic RAG, HippoRAG 2 and LightRAG share the same
 3,000-character passages (LightRAG split 4 long ones again, into 82 chunks); the LazyGraphRAG-style system uses 200-token chunks.
-LightRAG gets its context from its own package but writes the answer with the same prompt as the others. Its results say
+LightRAG gets its context from its own package but writes the answer with the same prompt as the others.
+Its context numbers each passage and lists the sources at the end; that list is replaced with the paper
+name on each passage, as the other systems give it, so answers cite papers by name. Its results say
 nothing about Microsoft's own version. Corrective RAG here also differs from the
 [published method](https://arxiv.org/abs/2401.15884), which searches the web when its own
 documents fall short. Ours searches the same papers again, so that it has no extra
