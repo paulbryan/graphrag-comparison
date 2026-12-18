@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "eval/results.json"
-SYSTEMS = ["basicrag", "hybridrag", "lazygraphrag", "hipporag2", "lightrag", "correctiverag", "decomprag",
+SYSTEMS = ["basicrag", "hybridrag", "lazygraphrag", "hipporag2", "light-rag", "correctiverag", "decomprag",
            "agenticrag", "noretrieval", "basicrag-ctx", "hybridrag-ctx", "correctiverag-ctx", "agenticrag-ctx"]
 # A name ending in -ctx is the same folder run on the contextual retrieval index.
 CONTEXTUAL = "-ctx"
