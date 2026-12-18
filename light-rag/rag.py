@@ -11,6 +11,7 @@ as the other systems.
 """
 import argparse
 import asyncio
+import re
 import sys
 from pathlib import Path
 
@@ -69,11 +70,20 @@ async def index() -> None:
     await rag.finalize_storages()
 
 
+def name_sources(context: str) -> str:
+    """Label each passage with its paper, as the other systems do, in place of a number
+    that points into a list of sources at the end, which is then dropped."""
+    papers = dict(re.findall(r"^\[(\d+)\] (.+?), passage \d+$", context, re.MULTILINE))
+    context = re.sub(r'"reference_id": "(\d+)"', lambda m: f'"source": "{papers.get(m[1], m[1])}"', context)
+    context = context.replace("Each entry has a reference_id refer to the `Reference Document List`", "Each entry names its paper")
+    return context.split("\nReference Document List", 1)[0].rstrip() + "\n"
+
+
 async def ask(question: str) -> None:
     rag = await open_index()
     context = await rag.aquery(question, QueryParam(mode="mix", only_need_context=True, enable_rerank=False))
     await rag.finalize_storages()
-    print("\nAnswer:\n" + llm.answer(question, context))
+    print("\nAnswer:\n" + llm.answer(question, name_sources(context)))
 
 
 def main() -> None:
