@@ -11,3 +11,5 @@ lazygraphrag/input/
 graft/.cache/
 data/pdfs/
 data/vectors/
+light-rag/index/
+data/vectors-contextual/
