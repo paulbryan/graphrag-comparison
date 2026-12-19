@@ -107,6 +107,9 @@ LightRAG, query decomposition and the Eris-style agent were run later than the o
   questions across papers and fewer tokens than the plain agent. It is only a point
   ahead of the plain agent on the contextual index (96%), so most of its lead comes from
   the agent loop and the contextual index rather than from hybrid search or section reads.
+- **Reranking made the Eris-style agent worse.** With an LLM choosing the best 6 of 30
+  candidates in every search, it found 94% (against 97%) and 79% on questions across
+  papers (against 92%), and used 5.4 times the tokens. See [Reranking](#reranking).
 - **Agentic RAG came next**, on either index. It used about a sixth of the
   tokens of no retrieval, and the same index as basic RAG.
 - **Questions across several papers separated the systems most.** The agent found 88%
@@ -152,6 +155,25 @@ other four that search found 32% to 46%, because one search
 
 Hybrid search scored 0 on the two-paper question because the LLM chose passages that
 describe the results in words over the tables that hold the numbers.
+
+### Reranking
+
+`shared/rerank.py` holds rerank providers that the Eris-style agent can use for every search
+(`RERANK_PROVIDER`): `llm` has the chat model pick the best passages, `cohere` calls any
+endpoint in Cohere's `/rerank` format (Cohere, Jina, Voyage, vLLM, llama.cpp's server), and
+`tei` calls Hugging Face's Text Embeddings Inference. Only `llm` was evaluated; the other two
+were tested against a local stand-in server, not a live service. Eris itself has no reranker.
+
+| Eris-style agent | Facts found, 25 new questions | Each run | Across papers | Seconds | Tokens |
+|---|---|---|---|---|---|
+| Without reranking | 97% | 96, 98, 96 | 92% | 4.3 | 10,873 |
+| LLM picks the best 6 of 30 in each search | 94% | 92, 96, 94 | 79% | 6.1 | 59,172 |
+
+Reranking helped on a few small facts: it found UnWeaver's embedding model in all three runs,
+which no run without it did. It lost more on questions comparing papers, where the agent
+seems to do better seeing the search's own spread of passages than the six the reranker
+judged most useful. Reranking helps a single search that has to get its few passages right,
+as in hybrid RAG; an agent that searches again already does that job.
 
 **Why an LLM does the reranking.** On the original questions, free local rerankers were
 either too slow on this CPU (30 to 78 seconds per question) or ranked the needed passages
@@ -259,6 +281,7 @@ Ollama must be running, unless both your LLM and embeddings are in the cloud.
     (cd decomprag && uv run rag.py ask "your question" --parts 4 --per-part 4)
     (cd agenticrag && uv run rag.py ask "your question" --steps 6)
     (cd erisrag && uv run rag.py ask "your question" --steps 6)     # needs the contextual index
+    (cd erisrag && RERANK_PROVIDER=llm uv run rag.py ask "your question")
     (cd noretrieval && uv run rag.py ask "your question")
 
 `--top` is how many passages the answer is written from. `--pool` is how many the LLM
@@ -266,7 +289,10 @@ chooses them from. `--budget` is the most chunks the LLM will check for relevanc
 most rounds of searching the agent gets. `--retries` is the most times corrective RAG
 rewrites its search. `--parts` and `--per-part` are the most sub-questions and the passages
 found for each. Put `VECTOR_INDEX=contextual` before `uv run` to use the contextual index with
-basic, hybrid, corrective, decomposition or agentic RAG.
+basic, hybrid, corrective, decomposition or agentic RAG. To rerank the Eris-style agent's searches with
+a hosted or self-hosted reranker, set for example `RERANK_PROVIDER=cohere`,
+`RERANK_BASE_URL=https://api.cohere.com/v2`, `RERANK_MODEL=rerank-v3.5` and `RERANK_API_KEY`; for Text
+Embeddings Inference, `RERANK_PROVIDER=tei` and its address, such as `http://localhost:8080`.
 
 ## Run the evaluation
 
@@ -275,7 +301,7 @@ basic, hybrid, corrective, decomposition or agentic RAG.
 
 Change or add questions in `eval/questions.json`. `python3 eval/run.py --systems basicrag basicrag-ctx`
 runs only the systems you name and keeps the other answers. `python3 eval/run.py --rescore`
-scores the saved answers again without asking anything.
+scores the saved answers again without asking anything. A name ending in `-ctx` runs that system on the contextual index, and `erisrag-rerank` runs the Eris-style agent with the `llm` reranker.
 
 ## Use a cloud embedding model
 
