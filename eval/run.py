@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "eval/results.json"
 SYSTEMS = ["basicrag", "hybridrag", "lazygraphrag", "hipporag2", "light-rag", "correctiverag", "decomprag",
-           "agenticrag", "noretrieval", "basicrag-ctx", "hybridrag-ctx", "correctiverag-ctx", "agenticrag-ctx"]
+           "agenticrag", "erisrag", "noretrieval", "basicrag-ctx", "hybridrag-ctx", "correctiverag-ctx", "agenticrag-ctx"]
 # A name ending in -ctx is the same folder run on the contextual retrieval index.
 CONTEXTUAL = "-ctx"
 KINDS = ["fact", "table", "explain", "cross", "absent"]
@@ -50,7 +50,9 @@ def ask(system: str, question: str, work: Path) -> dict:
     log.unlink(missing_ok=True)
     start = time.time()
     folder = system.removesuffix(CONTEXTUAL)
-    env = {**os.environ, "USAGE_LOG": str(log), "VECTOR_INDEX": "contextual" if folder != system else "plain"}
+    env = {k: v for k, v in os.environ.items() if k != "VECTOR_INDEX"} | {"USAGE_LOG": str(log)}
+    if folder != system:
+        env["VECTOR_INDEX"] = "contextual"  # otherwise each system uses its own default
     run = subprocess.run(["uv", "run", "--frozen", "rag.py", "ask", question], cwd=ROOT / folder,
                          env=env, capture_output=True, text=True, check=False)
     seconds = round(time.time() - start, 1)
