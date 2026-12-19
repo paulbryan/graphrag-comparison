@@ -25,7 +25,7 @@ SYSTEMS = {"basicrag": ("Basic RAG", "#f2a600"), "hybridrag": ("Hybrid + rerank"
            "lazygraphrag": ("LazyGraphRAG-style", "#257de0"), "hipporag2": ("HippoRAG 2", "#f47230"),
            "light-rag": ("LightRAG", "#0aa5c2"), "correctiverag": ("Corrective RAG", "#a3472a"),
            "decomprag": ("Query decomposition", "#9c27b0"), "agenticrag": ("Agentic RAG", "#00b894"),
-           "noretrieval": ("No retrieval", "#6a4ce2")}
+           "erisrag": ("Eris-style agent", "#5d7a00"), "noretrieval": ("No retrieval", "#6a4ce2")}
 # Systems run on both indexes, and the colours for each index.
 CONTEXTUAL = ["basicrag", "hybridrag", "correctiverag", "agenticrag"]
 INDEXES = {"": ("Plain index", "#9e9e9e"), "-ctx": ("Contextual index", "#257de0")}
@@ -56,8 +56,8 @@ def facts_chart(results: pd.DataFrame, questions: list[dict]) -> None:
     results = results[results.question.isin(new)]
     results = results.assign(share=[100 * len(f) / len(new[q]["facts"]) for f, q in zip(results.found, results.question)],
                              kind=results.question.map(lambda q: new[q]["kind"]))
-    fig, axes = plt.subplots(2, 3, figsize=(10, 7.4))
-    fig.subplots_adjust(left=0.2, right=0.96, top=0.84, bottom=0.03, wspace=0.16, hspace=0.3)
+    fig, axes = plt.subplots(2, 3, figsize=(10, 8.0))
+    fig.subplots_adjust(left=0.2, right=0.96, top=0.85, bottom=0.03, wspace=0.16, hspace=0.3)
     for n, (ax, (kind, title)) in enumerate(zip(axes.flat, KINDS.items())):
         means = (results if kind == "all" else results[results.kind == kind]).groupby("system").share.mean()
         for i, (system, (_, colour)) in enumerate(SYSTEMS.items()):
@@ -75,8 +75,8 @@ def facts_chart(results: pd.DataFrame, questions: list[dict]) -> None:
 
 def cost_chart(results: pd.DataFrame) -> None:
     results = results.assign(tokens=results.tokens_in + results.tokens_out)
-    fig, axes = plt.subplots(1, 2, figsize=(10, 5.6))
-    fig.subplots_adjust(left=0.2, right=0.95, top=0.78, bottom=0.04, wspace=0.18)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 6.0))
+    fig.subplots_adjust(left=0.2, right=0.95, top=0.8, bottom=0.04, wspace=0.18)
     for ax, column, title, digits in zip(axes, ["seconds", "tokens"], ["Seconds", "LLM tokens, in and out"], [1, 0]):
         means = results.groupby("system")[column].mean()
         for i, (system, (_, colour)) in enumerate(SYSTEMS.items()):
