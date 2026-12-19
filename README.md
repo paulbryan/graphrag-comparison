@@ -107,9 +107,10 @@ LightRAG, query decomposition and the Eris-style agent were run later than the o
   questions across papers and fewer tokens than the plain agent. It is only a point
   ahead of the plain agent on the contextual index (96%), so most of its lead comes from
   the agent loop and the contextual index rather than from hybrid search or section reads.
-- **Reranking made the Eris-style agent worse.** With an LLM choosing the best 6 of 30
-  candidates in every search, it found 93% (against 97%) and 81% on questions across
-  papers (against 92%), and used 5.4 times the tokens. See [Reranking](#reranking).
+- **Reranking did not clearly help the Eris-style agent.** An LLM reranker made it worse
+  (93%, against 97%) at 5.4 times the tokens. Two local reranking models scored 95% and
+  98%, within the agent's own run-to-run spread, and on this CPU added 21 to 141 seconds a
+  question. See [Reranking](#reranking).
 - **Agentic RAG came next**, on either index. It used about a sixth of the
   tokens of no retrieval, and the same index as basic RAG.
 - **Questions across several papers separated the systems most.** The agent found 88%
@@ -161,20 +162,33 @@ describe the results in words over the tables that hold the numbers.
 `shared/rerank.py` holds rerank providers that the Eris-style agent can use for every search
 (`RERANK_PROVIDER`): `llm` has the chat model pick the best passages, `cohere` calls any
 endpoint in Cohere's `/rerank` format (Cohere, Jina, Voyage, vLLM, llama.cpp's server), and
-`tei` calls Hugging Face's Text Embeddings Inference. Only `llm` was evaluated; the other two
-were tested against a local stand-in server, not a live service. Eris itself has no reranker.
+`tei` calls Hugging Face's Text Embeddings Inference. Eris itself has no reranker.
+
+All three were run on this Intel Mac. `tei` used Text Embeddings Inference in Docker
+(`cpu-latest` image) serving `BAAI/bge-reranker-base`, which reads only the first 512 tokens
+of a passage. `cohere` used llama.cpp's server (`--pooling rank`) serving `bge-reranker-v2-m3`
+(the `gpustack/bge-reranker-v2-m3-GGUF` Q8_0 conversion), which reads whole passages. That model
+took about 100 seconds to rerank 30 passages on this CPU, so it was run once over the 30
+questions, not three times.
 
 | Eris-style agent | Facts found, 25 new questions | Each run | Across papers | Seconds | Tokens |
 |---|---|---|---|---|---|
 | Without reranking | 97% | 96, 98, 96 | 92% | 4.3 | 10,873 |
-| LLM picks the best 6 of 30 in each search | 93% | 93, 92, 94 | 81% | 6.2 | 58,583 |
+| `llm`: Claude Haiku 5.5 picks the best 6 of 30 | 93% | 93, 92, 94 | 81% | 6.2 | 58,583 |
+| `tei`: bge-reranker-base | 95% | 96, 95, 95 | 94% | 25.7 | 13,438 |
+| `cohere`: bge-reranker-v2-m3, one run | 98% | 98 | 88% | 145.4 | 11,396 |
 
-Reranking helped on two small facts: it found UnWeaver's embedding model in all three runs,
-which no run without it did, and both settings in a question about graph search limits. It lost
-the size of GraphRAG-Bench in every run, and more on questions comparing papers, where the agent
-seems to do better seeing the search's own spread of passages than the six the reranker
-judged most useful. Reranking helps a single search that has to get its few passages right,
-as in hybrid RAG; an agent that searches again already does that job.
+Seconds and tokens are averages per question over all 30 questions, like the main table. Seconds
+include the reranker running on this CPU; a GPU or a hosted service would be far quicker.
+Tokens are LLM tokens only, so the two local rerankers add little to them.
+
+The LLM reranker found UnWeaver's embedding model in all three runs, which no run without
+reranking did, but lost the size of GraphRAG-Bench in every run, and more on questions
+comparing papers. The two reranking models did better than the LLM: both got both settings in
+a question about graph search limits, which the agent alone never did. Their overall scores
+are within the agent's own spread (96 to 98% a run), and the 98% is from a single run, so this
+does not show that they help. Reranking helps a single search that has to get its few passages
+right, as in hybrid RAG; an agent that searches again already does much of that job.
 
 **Why an LLM does the reranking.** On the original questions, free local rerankers were
 either too slow on this CPU (30 to 78 seconds per question) or ranked the needed passages
@@ -302,7 +316,9 @@ Embeddings Inference, `RERANK_PROVIDER=tei` and its address, such as `http://loc
 
 Change or add questions in `eval/questions.json`. `python3 eval/run.py --systems basicrag basicrag-ctx`
 runs only the systems you name and keeps the other answers. `python3 eval/run.py --rescore`
-scores the saved answers again without asking anything. A name ending in `-ctx` runs that system on the contextual index, and `erisrag-rerank` runs the Eris-style agent with the `llm` reranker.
+scores the saved answers again without asking anything. A name ending in `-ctx` runs that system on the contextual index, and `erisrag-rerank`, `erisrag-tei` and `erisrag-cohere` run the Eris-style agent with the `llm`,
+`tei` and `cohere` rerankers. Point the last two at their services with `RERANK_TEI_URL` and
+`RERANK_COHERE_URL` (or one `RERANK_BASE_URL`), and give `cohere` a `RERANK_MODEL`.
 
 ## Use a cloud embedding model
 
