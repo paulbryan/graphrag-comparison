@@ -13,6 +13,9 @@ lets it decide what to read:
                 a "section" here is the passage and the two on each side
   get_document  a whole paper, once per question, for questions that need all of it
 
+With RERANK_PROVIDER set (see shared/rerank.py), each search reorders its best
+RERANK_POOL (default 30) unread candidates with a reranker before choosing. Eris itself has no reranker.
+
 The index is the contextual one (an LLM note on each passage), which helped basic RAG
 most in this repo. Eris can do something similar with page titles (--embedding-context).
 """
@@ -26,10 +29,12 @@ from pathlib import Path
 os.environ.setdefault("VECTOR_INDEX", "contextual")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
 import llm
+import rerank
 import vectors
 from rank_bm25 import BM25Okapi
 
 TOP_K, PER_PAPER, AROUND, RRF_K = 6, 3, 2, 60
+POOL = int(os.getenv("RERANK_POOL", "30"))  # candidates a rerank provider chooses from
 
 
 def words(text: str) -> list[str]:
@@ -70,10 +75,17 @@ class Library:
             return f"Unknown paper. Choose from {self.papers}"
         scores = self.bm25.get_scores(words(query))
         by_keyword = sorted((i for i in range(len(scores)) if scores[i] > 0), key=lambda i: -scores[i])
+        ranked = [i for i in fuse(self.index.rank(query), by_keyword) if not paper or self.passages[i][0] == paper]
+        if rerank.PROVIDER != "none":
+            # Passages already read are in the conversation, so only new ones are reranked.
+            pool = [i for i in ranked if i not in self.seen][:POOL]
+            # The rest follow in fused order, so the per-paper cap can still fill the results.
+            ranked = [pool[n] for n in rerank.rerank(query, [self.passages[i][1] for i in pool], TOP_K)] \
+                + [i for i in ranked if i not in pool]
         chosen, per_paper = [], dict.fromkeys(self.papers, 0)
-        for i in fuse(self.index.rank(query), by_keyword):
+        for i in ranked:
             source = self.passages[i][0]
-            if (not paper or source == paper) and per_paper[source] < PER_PAPER:
+            if per_paper[source] < PER_PAPER:
                 chosen.append(i)
                 per_paper[source] += 1
             if len(chosen) == TOP_K:

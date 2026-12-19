@@ -22,9 +22,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "eval/results.json"
 SYSTEMS = ["basicrag", "hybridrag", "lazygraphrag", "hipporag2", "light-rag", "correctiverag", "decomprag",
-           "agenticrag", "erisrag", "noretrieval", "basicrag-ctx", "hybridrag-ctx", "correctiverag-ctx", "agenticrag-ctx"]
-# A name ending in -ctx is the same folder run on the contextual retrieval index.
-CONTEXTUAL = "-ctx"
+           "agenticrag", "erisrag", "erisrag-rerank", "noretrieval", "basicrag-ctx", "hybridrag-ctx", "correctiverag-ctx", "agenticrag-ctx"]
+# A name ending in -ctx is the same folder run on the contextual retrieval index,
+# and one ending in -rerank the same folder with the LLM rerank provider.
+CONTEXTUAL, RERANKED = "-ctx", "-rerank"
 # Systems built on the contextual index.
 CONTEXTUAL_BY_DEFAULT = {"erisrag"}
 KINDS = ["fact", "table", "explain", "cross", "absent"]
@@ -51,10 +52,11 @@ def ask(system: str, question: str, work: Path) -> dict:
     log = work / "usage.jsonl"
     log.unlink(missing_ok=True)
     start = time.time()
-    folder = system.removesuffix(CONTEXTUAL)
-    # Set explicitly, so neither the shell nor .env can switch a run to another index.
-    index = "contextual" if folder != system or folder in CONTEXTUAL_BY_DEFAULT else "plain"
-    env = {**os.environ, "USAGE_LOG": str(log), "VECTOR_INDEX": index}
+    folder = system.removesuffix(CONTEXTUAL).removesuffix(RERANKED)
+    # Set explicitly, so neither the shell nor .env can switch a run to another index or reranker.
+    index = "contextual" if system.endswith(CONTEXTUAL) or folder in CONTEXTUAL_BY_DEFAULT else "plain"
+    env = {**os.environ, "USAGE_LOG": str(log), "VECTOR_INDEX": index,
+           "RERANK_PROVIDER": "llm" if system.endswith(RERANKED) else "none"}
     run = subprocess.run(["uv", "run", "--frozen", "rag.py", "ask", question], cwd=ROOT / folder,
                          env=env, capture_output=True, text=True, check=False)
     seconds = round(time.time() - start, 1)
