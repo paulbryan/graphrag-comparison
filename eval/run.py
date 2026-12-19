@@ -25,7 +25,8 @@ SYSTEMS = ["basicrag", "hybridrag", "lazygraphrag", "hipporag2", "light-rag", "c
            "agenticrag", "erisrag", "erisrag-rerank", "erisrag-tei", "erisrag-cohere", "noretrieval", "basicrag-ctx", "hybridrag-ctx", "correctiverag-ctx", "agenticrag-ctx"]
 # A name ending in -ctx is the same folder run on the contextual retrieval index, and one
 # ending in a key of RERANKERS the same folder with that rerank provider. tei and cohere
-# also need RERANK_BASE_URL (and for cohere RERANK_MODEL) set in the shell.
+# read their service's address from RERANK_TEI_URL or RERANK_COHERE_URL, falling back to
+# RERANK_BASE_URL, so one run can use both; cohere also needs RERANK_MODEL.
 CONTEXTUAL = "-ctx"
 RERANKERS = {"-rerank": "llm", "-tei": "tei", "-cohere": "cohere"}
 # Systems built on the contextual index.
@@ -60,6 +61,9 @@ def ask(system: str, question: str, work: Path) -> dict:
     index = "contextual" if system.endswith(CONTEXTUAL) or folder in CONTEXTUAL_BY_DEFAULT else "plain"
     env = {**os.environ, "USAGE_LOG": str(log), "VECTOR_INDEX": index,
            "RERANK_PROVIDER": reranker}
+    url = os.getenv(f"RERANK_{reranker.upper()}_URL")
+    if url:
+        env["RERANK_BASE_URL"] = url
     run = subprocess.run(["uv", "run", "--frozen", "rag.py", "ask", question], cwd=ROOT / folder,
                          env=env, capture_output=True, text=True, check=False)
     seconds = round(time.time() - start, 1)
