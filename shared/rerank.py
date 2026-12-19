@@ -11,6 +11,7 @@ Chosen with RERANK_PROVIDER (default none):
 
 cohere and tei read RERANK_API_KEY (sent as a bearer token). cohere also sends RERANK_MODEL;
 TEI serves one model, chosen when its server starts.
+RERANK_TIMEOUT is the most seconds to wait for a reply (default 600; a CPU can be slow).
 Every provider returns positions into the list it was given, best first.
 """
 import json
@@ -49,7 +50,7 @@ def by_http(query: str, texts: list[str], top: int) -> list[int]:
     if os.getenv("RERANK_API_KEY"):
         headers["Authorization"] = f"Bearer {os.environ['RERANK_API_KEY']}"
     request = urllib.request.Request(base.rstrip("/") + "/rerank", json.dumps(body).encode(), headers)
-    with urllib.request.urlopen(request, timeout=120) as response:
+    with urllib.request.urlopen(request, timeout=float(os.getenv("RERANK_TIMEOUT", "600"))) as response:
         reply = json.load(response)
     rows = reply if PROVIDER == "tei" else reply["results"]
     ranked = [row["index"] for row in sorted(rows, key=lambda r: -r.get("relevance_score", r.get("score", 0)))]
