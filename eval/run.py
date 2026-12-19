@@ -22,9 +22,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "eval/results.json"
 SYSTEMS = ["basicrag", "hybridrag", "lazygraphrag", "hipporag2", "light-rag", "correctiverag", "decomprag",
-           "agenticrag", "noretrieval", "basicrag-ctx", "hybridrag-ctx", "correctiverag-ctx", "agenticrag-ctx"]
+           "agenticrag", "erisrag", "noretrieval", "basicrag-ctx", "hybridrag-ctx", "correctiverag-ctx", "agenticrag-ctx"]
 # A name ending in -ctx is the same folder run on the contextual retrieval index.
 CONTEXTUAL = "-ctx"
+# Systems built on the contextual index.
+CONTEXTUAL_BY_DEFAULT = {"erisrag"}
 KINDS = ["fact", "table", "explain", "cross", "absent"]
 # HippoRAG 2 remembers LLM replies, which would make repeats look fast and free.
 CACHE = ROOT / "hipporag2/index/llm_cache"
@@ -50,7 +52,9 @@ def ask(system: str, question: str, work: Path) -> dict:
     log.unlink(missing_ok=True)
     start = time.time()
     folder = system.removesuffix(CONTEXTUAL)
-    env = {**os.environ, "USAGE_LOG": str(log), "VECTOR_INDEX": "contextual" if folder != system else "plain"}
+    # Set explicitly, so neither the shell nor .env can switch a run to another index.
+    index = "contextual" if folder != system or folder in CONTEXTUAL_BY_DEFAULT else "plain"
+    env = {**os.environ, "USAGE_LOG": str(log), "VECTOR_INDEX": index}
     run = subprocess.run(["uv", "run", "--frozen", "rag.py", "ask", question], cwd=ROOT / folder,
                          env=env, capture_output=True, text=True, check=False)
     seconds = round(time.time() - start, 1)

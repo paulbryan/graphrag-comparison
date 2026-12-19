@@ -1,9 +1,9 @@
 # GraphRAG comparison
 
-Nine ways to answer questions over the same three papers about GraphRAG: basic
+Ten ways to answer questions over the same three papers about GraphRAG: basic
 RAG, hybrid search with reranking, three systems that build a graph, corrective RAG
-built with LangGraph, query decomposition, an agent that searches without a graph,
-and no retrieval at all. Four of them were also run on a contextual retrieval index. Embeddings run locally in Ollama or
+built with LangGraph, query decomposition, two agents that search without a graph
+(one modelled on [Eris](https://github.com/gkoos/eris)), and no retrieval at all. Four of them were also run on a contextual retrieval index. Embeddings run locally in Ollama or
 come from a cloud provider.
 
 | Folder | What it is |
@@ -16,13 +16,14 @@ come from a cloud provider.
 | `correctiverag/` | Corrective RAG, built with [LangGraph](https://github.com/langchain-ai/langgraph). An LLM grades the passages from each search, keeps the useful ones, and rewrites the search up to twice if something is missing. No graph of the papers: LangGraph's "graph" is the workflow. |
 | `decomprag/` | Query decomposition. An LLM splits the question into up to 4 sub-questions, each gets its own vector search, and one answer is written from everything found. |
 | `agenticrag/` | Agentic RAG. No graph: an LLM gets a vector search tool and a "read around this passage" tool, and keeps looking until it can answer. |
+| `erisrag/` | Eris-style agent: our version of the design behind [Eris](https://github.com/gkoos/eris) and [eris-mcp](https://github.com/gkoos/eris-mcp), combined with what scored best here. The agent gets hybrid search (BM25 and vectors, reciprocal rank fusion, at most 3 passages per paper) over the contextual index, a "read the section" tool and a "read the whole paper" tool (once per question). |
 | `noretrieval/` | No RAG. Gives the LLM all three papers, about 75,000 tokens, with every question. |
 | `shared/` | PDF text extraction, passages, model settings, and the vector index. `VECTOR_INDEX=contextual` switches the systems that use it to [contextual retrieval](https://www.anthropic.com/news/contextual-retrieval): an LLM writes a note placing each passage in its paper, and the note is embedded (and keyword-searched) with the passage. |
 | `eval/` | The questions, the scoring, every saved answer, and the code that draws the pictures. |
 
 ```mermaid
 flowchart LR
-  P[PDF text] --> B1 & Y1 & L1 & H1 & G1 & C1 & D1 & A1 & N1
+  P[PDF text] --> B1 & Y1 & L1 & H1 & G1 & C1 & D1 & A1 & E1 & N1
   subgraph Basic[Basic RAG]
     B1[Embed passages<br/>no LLM] --> B2[Top 5 passages]
   end
@@ -49,10 +50,14 @@ flowchart LR
     A1[Embed passages<br/>no LLM] --> A2[LLM picks<br/>a search] --> A3[LLM reads<br/>the results]
     A3 -->|not enough yet| A2
   end
+  subgraph Eris[Eris-style agent]
+    E1[Contextual index<br/>LLM notes] --> E2[LLM picks a hybrid search,<br/>section or whole paper] --> E3[LLM reads<br/>the results]
+    E3 -->|not enough yet| E2
+  end
   subgraph None[No retrieval]
     N1[All three papers]
   end
-  B2 & Y3 & L4 & H4 & G3 & C3 & D3 & A3 & N1 --> Z[LLM writes the answer]
+  B2 & Y3 & L4 & H4 & G3 & C3 & D3 & A3 & E3 & N1 --> Z[LLM writes the answer]
 ```
 
 ## Results
@@ -68,9 +73,10 @@ This is still a small test: it says little about larger or different collections
 | System | Facts found, 25 new questions | Each run | Seconds | Tokens |
 |---|---|---|---|---|
 | No retrieval | 99% | 96, 100, 100 | 3.2 | 75,234 |
+| Eris-style agent | 97% | 96, 98, 96 | 4.3 | 10,873 |
 | Agentic RAG | 95% | 95, 95, 96 | 4.4 | 12,342 |
-| LazyGraphRAG-style | 90% | 91, 89, 89 | 17.1 | 22,451 |
 | LightRAG | 91% | 92, 91, 90 | 5.3 | 47,404 |
+| LazyGraphRAG-style | 90% | 91, 89, 89 | 17.1 | 22,451 |
 | Corrective RAG | 89% | 89, 91, 88 | 6.1 | 18,355 |
 | Hybrid + rerank | 87% | 87, 84, 89 | 3.5 | 38,603 |
 | Query decomposition | 83% | 81, 83, 87 | 3.4 | 7,760 |
@@ -78,7 +84,7 @@ This is still a small test: it says little about larger or different collections
 | Basic RAG | 76% | 76, 76, 76 | 2.5 | 6,015 |
 
 Seconds and tokens are averages per question, over all 30. Corrective RAG,
-LightRAG and query decomposition were run later than the others, so compare their seconds loosely.
+LightRAG, query decomposition and the Eris-style agent were run later than the others, so compare their seconds loosely.
 
 ![Average seconds and LLM tokens per question for each system](docs/images/cost-per-question.png)
 
@@ -97,10 +103,14 @@ LightRAG and query decomposition were run later than the others, so compare thei
   highest and was nearly the fastest. It used the most tokens, and it stops working
   once the text outgrows the model's context window. It was not perfect: one run said
   the papers had no indexing times, which are in a table.
-- **Agentic RAG was the best of the systems that search**, on either index. It used about a sixth of the
+- **The Eris-style agent was the best of the systems that search**, at 97%, with 92% on
+  questions across papers and fewer tokens than the plain agent. It is only a point
+  ahead of the plain agent on the contextual index (96%), so most of its lead comes from
+  the agent loop and the contextual index rather than from hybrid search or section reads.
+- **Agentic RAG came next**, on either index. It used about a sixth of the
   tokens of no retrieval, and the same index as basic RAG.
 - **Questions across several papers separated the systems most.** The agent found 88%
-  of those facts, LightRAG and corrective RAG 74% and query decomposition 67%. The
+  of those facts (the Eris-style agent 92%), LightRAG and corrective RAG 74% and query decomposition 67%. The
 other four that search found 32% to 46%, because one search
   tends to fill up with passages from one or two papers.
 - **Corrective RAG beat basic RAG but not the agent.** Checking each search and trying
@@ -132,13 +142,13 @@ other four that search found 32% to 46%, because one search
 
 **The five original questions** (facts found in each run)
 
-| Question | Basic | Hybrid | Lazy-style | HippoRAG 2 | LightRAG | Corrective | Decomposition | Agentic | No retrieval |
-|---|---|---|---|---|---|---|---|---|---|
-| Which AWS services did *Is GraphRAG Needed?* use? (4 facts) | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 |
-| Which embedding model did UnWeaver use? (1) | 0, 0, 0 | 1, 1, 1 | 0, 0, 0 | 1, 1, 1 | 1, 1, 1 | 1, 0, 1 | 0, 0, 0 | 0, 0, 0 | 1, 1, 1 |
-| Which embedding model did *Is GraphRAG Needed?* use? (1) | 0, 0, 0 | 1, 0, 1 | 1, 1, 1 | 0, 0, 0 | 1, 1, 1 | 1, 1, 0 | 0, 0, 0 | 0, 0, 0 | 1, 1, 1 |
-| How did Microsoft's GraphRAG do against vector RAG in two papers? (8 scores) | 4, 2, 4 | 0, 0, 0 | 4, 4, 2 | 2, 2, 2 | 2, 2, 2 | 4, 4, 2 | 4, 2, 4 | 7, 4, 4 | 5, 7, 8 |
-| Why does graph RAG underperform? (3 papers cited) | 2, 2, 2 | 2, 1, 2 | 2, 2, 2 | 1, 1, 1 | 2, 3, 2 | 2, 2, 3 | 3, 3, 3 | 3, 3, 3 | 3, 3, 2 |
+| Question | Basic | Hybrid | Lazy-style | HippoRAG 2 | LightRAG | Corrective | Decomposition | Agentic | Eris-style | No retrieval |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Which AWS services did *Is GraphRAG Needed?* use? (4 facts) | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 | 4, 4, 4 |
+| Which embedding model did UnWeaver use? (1) | 0, 0, 0 | 1, 1, 1 | 0, 0, 0 | 1, 1, 1 | 1, 1, 1 | 1, 0, 1 | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 | 1, 1, 1 |
+| Which embedding model did *Is GraphRAG Needed?* use? (1) | 0, 0, 0 | 1, 0, 1 | 1, 1, 1 | 0, 0, 0 | 1, 1, 1 | 1, 1, 0 | 0, 0, 0 | 0, 0, 0 | 1, 1, 1 | 1, 1, 1 |
+| How did Microsoft's GraphRAG do against vector RAG in two papers? (8 scores) | 4, 2, 4 | 0, 0, 0 | 4, 4, 2 | 2, 2, 2 | 2, 2, 2 | 4, 4, 2 | 4, 2, 4 | 7, 4, 4 | 6, 4, 7 | 5, 7, 8 |
+| Why does graph RAG underperform? (3 papers cited) | 2, 2, 2 | 2, 1, 2 | 2, 2, 2 | 1, 1, 1 | 2, 3, 2 | 2, 2, 3 | 3, 3, 3 | 3, 3, 3 | 3, 3, 3 | 3, 3, 2 |
 
 Hybrid search scored 0 on the two-paper question because the LLM chose passages that
 describe the results in words over the tables that hold the numbers.
@@ -154,7 +164,7 @@ only checks which papers are cited. The 25 new questions were fixed before the h
 systems were built. Some scoring patterns were corrected after a trial run, then every system
 was run again. The later systems and the contextual index came after that, with the questions and scoring unchanged. Every answer is in [`eval/results.json`](eval/results.json).
 
-**Not quite like for like.** Basic, hybrid, corrective, decomposition and agentic RAG, HippoRAG 2 and LightRAG share the same
+**Not quite like for like.** Basic, hybrid, corrective, decomposition and agentic RAG, the Eris-style agent, HippoRAG 2 and LightRAG share the same
 3,000-character passages (LightRAG split 4 long ones again, into 82 chunks); the LazyGraphRAG-style system uses 200-token chunks.
 LightRAG gets its context from its own package but writes the answer with the same prompt as the others.
 Its context numbers each passage and lists the sources at the end; that list is replaced with the paper
@@ -162,7 +172,9 @@ name on each passage, as the other systems give it, so answers cite papers by na
 nothing about Microsoft's own version. Corrective RAG here also differs from the
 [published method](https://arxiv.org/abs/2401.15884), which searches the web when its own
 documents fall short. Ours searches the same papers again, so that it has no extra
-sources, and retries when its grader says something is missing.
+sources, and retries when its grader says something is missing. The Eris-style agent is
+not Eris: it reuses our passages and index rather than Eris's chunking and PDF extraction,
+and as the extracted text has no headings, its "section" is a passage and the two on each side.
 
 ## The graphs
 
@@ -178,7 +190,7 @@ Each dot is a name or phrase, coloured by the paper it came from.
 | HippoRAG 2 | 78 of about 3,000 characters | 955 phrases, 1,574 facts | About $0.08 (estimate) |
 | LightRAG | The same 78, as 82 chunks | 806 entities, 1,149 relations | About 220 LLM calls |
 | Contextual index | The same 78 | None | 2.3 million tokens, once |
-| Basic, hybrid, corrective, decomposition and agentic RAG | The same 78 | None | None |
+| Basic, hybrid, corrective, decomposition and agentic RAG, Eris-style agent | The same 78 | None | None |
 
 ## Lessons
 
@@ -223,14 +235,14 @@ Built and tested on an Intel Mac only. See [Other machines](#other-machines).
        done
 
 5. Extract the text and build the indexes. Basic, hybrid, corrective,
-   decomposition and agentic RAG share one, and `noretrieval` needs none. uv installs Python 3.11 and the
+   decomposition and agentic RAG share one, the Eris-style agent uses the contextual one, and `noretrieval` needs none. uv installs Python 3.11 and the
    packages the first time:
 
        (cd hipporag2 && uv run python ../shared/prepare_text.py && uv run rag.py index)
        (cd lazygraphrag && uv run rag.py index)
        (cd basicrag && uv run rag.py index)
        (cd light-rag && uv run rag.py index)                       # about 30 minutes
-       (cd basicrag && VECTOR_INDEX=contextual uv run rag.py index)  # optional; sends each paper once per passage
+       (cd erisrag && uv run rag.py index)   # contextual index, needed by erisrag and the -ctx runs; sends each paper once per passage
 
    On a 2018 Intel Mac mini the LazyGraphRAG-style index took about 6 minutes.
 
@@ -246,6 +258,7 @@ Ollama must be running, unless both your LLM and embeddings are in the cloud.
     (cd correctiverag && uv run rag.py ask "your question" --retries 2)
     (cd decomprag && uv run rag.py ask "your question" --parts 4 --per-part 4)
     (cd agenticrag && uv run rag.py ask "your question" --steps 6)
+    (cd erisrag && uv run rag.py ask "your question" --steps 6)     # needs the contextual index
     (cd noretrieval && uv run rag.py ask "your question")
 
 `--top` is how many passages the answer is written from. `--pool` is how many the LLM

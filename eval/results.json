@@ -16178,5 +16178,1280 @@
   "found": [
    "Says it is not there"
   ]
+ },
+ {
+  "system": "erisrag",
+  "question": "aws",
+  "repeat": 1,
+  "answer": "The Is GraphRAG Needed paper used the following AWS services:\n\n**Knowledge graph (predefined KG):**\n- **Amazon Neptune Analytics** – the 129K entities and 8.1M relations from STaRK-PRIME were imported into a Neptune Analytics graph in openCypher format. LlamaIndex was then used to load the graph into a property graph index, with a CypherTemplateRetriever for the knowledge graph retriever. [Is GraphRAG Needed paper]\n\n**Document retrieval:**\n- **Amazon Bedrock Knowledge Bases** – used to build the document retrievers. No chunking was performed, since the entity description documents are of feasible token size.\n- **Amazon Titan Text Embedding v2** – used for embeddings.\n- **Amazon OpenSearch Serverless** – used as the vector store for the document index, with entity type and name as index metadata. [Is GraphRAG Needed paper]\n\n**Other experiment-specific services:**\n- For the computed knowledge graph built from documents, **Amazon Neptune Analytics** was used as the vector store together with the predefined GraphRAG process in Bedrock Knowledge Bases. [Is GraphRAG Needed paper]\n- For the agentic RAG implementation, the authors used **Strands Agents** (an AWS framework) with a ReAct-style reasoning loop. [Is GraphRAG Needed paper]",
+  "seconds": 4.4,
+  "calls": 2,
+  "tokens_in": 6194,
+  "tokens_out": 677,
+  "found": [
+   "Neptune Analytics",
+   "Bedrock Knowledge Bases",
+   "Titan Text Embedding v2",
+   "OpenSearch Serverless"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "unweaver_embedder",
+  "repeat": 1,
+  "answer": "I searched the UnWeaver paper for the embedding model and didn't find it. The passages I read describe the architecture (entity extraction with an LLM, embedding of entity descriptions into a vector store, and cosine-similarity retrieval), but none of them name the specific embedding model used in the experiments. The paper doesn't seem to name it in the sections I checked, so I can't answer from what I've read.",
+  "seconds": 4.0,
+  "calls": 3,
+  "tokens_in": 11669,
+  "tokens_out": 327,
+  "found": []
+ },
+ {
+  "system": "erisrag",
+  "question": "needed_embedder",
+  "repeat": 1,
+  "answer": "The Is GraphRAG Needed paper used **Amazon Titan Text Embedding v2** for embedding. The document retrievers were built with Amazon Bedrock Knowledge Bases, with no chunking applied to the entity description documents, and Amazon OpenSearch Serverless served as the vector store [Is GraphRAG Needed paper].",
+  "seconds": 3.0,
+  "calls": 2,
+  "tokens_in": 5018,
+  "tokens_out": 226,
+  "found": [
+   "Titan Text Embedding v2"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "two_papers",
+  "repeat": 1,
+  "answer": "Here is what the two papers report. The two benchmarks measure different things, so the comparison is not like-for-like.\n\n**UnWeaver paper (\"UnWeaving the knots of GraphRAG\")**\n\nMicrosoft GraphRAG underperformed plain VectorRAG on every dataset in Table 1, using Factual Correctness (F1) from RAGAS, averaged over 5 runs [UnWeaver paper]:\n\n| Dataset | GraphRAG FC | VectorRAG FC |\n|---|---|---|\n| COVID-QA | 0.3092 | 0.3790 |\n| eManual | 0.3424 | 0.4793 |\n| Tech-QA | 0.2847 | 0.3218 |\n| MuSiQue | 0.1353 | 0.2007 |\n\nGraphRAG was also the most expensive method by a wide margin. For example, its indexing used about 25.9M prompt tokens on COVID-QA, versus about 0.9M for VectorRAG's query-time prompt tokens, and it used roughly 41M tokens on MuSiQue indexing [UnWeaver paper]. The authors frame GraphRAG as the weakest of the graph-based baselines, below HippoRAG2 and RAPTOR, while UnWeaver itself beat VectorRAG on COVID-QA and eManual but roughly matched or trailed it on Tech-QA and MuSiQue [UnWeaver paper].\n\n**GraphRAG-Bench paper (\"When to use Graphs in RAG\")**\n\nI could not find a head-to-head Microsoft GraphRAG vs. plain RAG accuracy summary in the excerpts I retrieved, but the paper's tables show a mixed picture [GraphRAG-Bench paper]:\n\n- In the generation evaluation (GPT-4o-mini, Table 9), Basic RAG with reranking scored higher than MS-GraphRAG (local) and (global) on most fact-retrieval and complex-reasoning metrics on both the Novel and Medical datasets. For example, on Novel Fact Retrieval, RAG (w rerank) scored 60.92 versus 49.29 for MS-GraphRAG (local) and 36.92 for MS-GraphRAG (global). MS-GraphRAG (local) did score higher on Complex Reasoning on Novel (50.93 vs. 42.93) and on Contextual Summarize, which the paper attributes to GraphRAG's strengths in multi-hop and summarization tasks.\n- Retrieval (Obs. 4–6): plain RAG was best for simple single-passage fact questions, while graph methods gained ground on more complex, multi-hop questions. The paper highlights HippoRAG2 and Global-GraphRAG more than MS-GraphRAG specifically.\n- Efficiency (Obs. 8): MS-GraphRAG (global) prompts reached roughly 38–40k tokens versus about 0.9k for vanilla RAG.\n\n**Summary:** In the UnWeaver paper, Microsoft GraphRAG was clearly worse than VectorRAG on accuracy and far more costly. In the GraphRAG-Bench paper, plain RAG generally beat Microsoft GraphRAG on fact retrieval and most generation metrics, while GraphRAG had an edge on some complex reasoning and summarization tasks, at a much higher token cost.",
+  "seconds": 8.9,
+  "calls": 3,
+  "tokens_in": 20951,
+  "tokens_out": 1517,
+  "found": [
+   "UnWeaver, COVID-QA",
+   "UnWeaver, eManual",
+   "UnWeaver, Tech-QA",
+   "UnWeaver, MuSiQue",
+   "Bench, novel, fact retrieval",
+   "Bench, novel, complex reasoning"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "broad",
+  "repeat": 1,
+  "answer": "The three papers give overlapping but distinct explanations. Note that the question's premise is slightly off: GraphRAG-Bench and Is GraphRAG Needed both document underperformance, while UnWeaver frames GraphRAG's problems mainly as cost and complexity, and it does not report that GraphRAG underperforms in accuracy.\n\n**GraphRAG-Bench paper**\n- **Reported underperformance:** Recent studies cited in the paper find GraphRAG frequently underperforms vanilla RAG. One cited study reports 13.4% lower accuracy on Natural Questions versus vanilla RAG, with a 16.6% drop on time-sensitive queries. Another reports that graph retrieval improves multi-hop reasoning on HotpotQA by 4.5% but adds 2.3× higher latency [GraphRAG-Bench paper].\n- **Benchmark limitations:** Existing benchmarks (HotpotQA, MultiHopRAG, UltraDomain) overemphasize locating scattered facts and neglect reasoning complexity. They also use corpora that don't properly test graph structure, so they fail to fairly assess graphs [GraphRAG-Bench paper].\n- **Prompt inflation and noise:** As task complexity grows, GraphRAG's prompt length rises sharply (for MS-GraphRAG global, from about 7,800 to 40,000 tokens). This introduces redundant information and degrades context relevance [GraphRAG-Bench paper].\n\n**Is GraphRAG Needed paper**\n- **Graph quality:** A computed KG built from extracted entities and relations is less accurate and comprehensive than a predefined KG, and this gap explains lower performance of the computed-KG GraphRAG setup [Is GraphRAG Needed paper].\n- **Context format and \"lost in the middle\":** Subgraphs represented as long triplet lists cause lengthy contexts, and the LLM may lose attention to them, so performance can drop with more paths or entities [Is GraphRAG Needed paper].\n- **Retrieval–generation gap:** Retrieval coverage is high, but the LLM extracts far fewer answer entities. Graph tools add little unique retrieval and dilute reranking relevance [Is GraphRAG Needed paper].\n- **Structural limits of vector search:** Failures stem from inverted relationships, information buried in nested relation fields, and queries requiring set intersection; neither agentic iteration nor graph augmentation addresses these [Is GraphRAG Needed paper].\n\n**UnWeaver paper**\n- **Construction and maintenance cost:** A graph index requires multiple complex steps (NER, relation extraction, clustering, ontology alignment). For MS GraphRAG this means building a full KG, hierarchical community detection, and cluster summaries, which demands high development and computation costs [UnWeaver paper].\n- **Retrieval difficulty:** Graphs cannot be searched with simple embedding k-NN. They need tailored traversal algorithms or query languages, often a dedicated graph database and hand-tuned logic. This means more engineering effort and scalability issues at millions of nodes or edges [UnWeaver paper].\n- **Noise:** It argues that coarse chunking in standard RAG introduces noise, and that graph-based approaches are meant to reduce this. Its own answer is an entity-centric index on a vector store, not a full graph [UnWeaver paper].",
+  "seconds": 9.7,
+  "calls": 3,
+  "tokens_in": 24279,
+  "tokens_out": 1583,
+  "found": [
+   "Draws on GraphRAG-Bench",
+   "Draws on UnWeaver",
+   "Draws on Is GraphRAG Needed"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "bench_size",
+  "repeat": 1,
+  "answer": "GraphRAG-Bench contains **4,076 questions**, according to its comparison table (Table 14), which lists GraphRAG-Bench alongside UltraDomain (2,500), Multihop-RAG (2,556), and HotpotQA (7,405) [GraphRAG-Bench paper].",
+  "seconds": 3.2,
+  "calls": 2,
+  "tokens_in": 5084,
+  "tokens_out": 222,
+  "found": [
+   "4076"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "bench_models",
+  "repeat": 1,
+  "answer": "The GraphRAG-Bench paper (\"When to use Graphs in RAG\") states that all GraphRAG and RAG systems used the **bge-large-en-v1.5** embedding model during retrieval. Its configuration listing for the RAG baseline also specifies the **bge-reranker-large** reranker, with a retrieval top-k of 5 and chunk token size of 256 [GraphRAG-Bench paper].\n\nNote that the bge-reranker-large reranker is listed only in the RAG baseline configuration. The GraphRAG framework configurations (MS-GraphRAG, LightRAG, HippoRAG, RAPTOR, etc.) list only the embedding model, not a reranker.",
+  "seconds": 3.7,
+  "calls": 2,
+  "tokens_in": 8106,
+  "tokens_out": 434,
+  "found": [
+   "bge-large-en-v1.5",
+   "bge-reranker-large"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "bench_sources",
+  "repeat": 1,
+  "answer": "The GraphRAG-Bench paper states that its two datasets draw their text from these sources:\n\n- **Medical dataset:** Structured domain data from **NCCN medical guidelines**, chosen to provide explicit hierarchies and standardized protocols [GraphRAG-Bench paper].\n- **Novel dataset:** Loosely organized texts, specifically **pre-20th-century novels from the Gutenberg library**, chosen to simulate real-world documents with implicit, non-linear narratives while minimizing pretraining contamination [GraphRAG-Bench paper].",
+  "seconds": 3.5,
+  "calls": 2,
+  "tokens_in": 7593,
+  "tokens_out": 390,
+  "found": [
+   "NCCN guidelines",
+   "Project Gutenberg"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "bench_finance",
+  "repeat": 1,
+  "answer": "For a finance version of GraphRAG-Bench, the GraphRAG-Bench paper suggests the following [GraphRAG-Bench paper]:\n\n- **Companies:** Focus on publicly traded companies from the **S&P 500** list, for the period **2015 to 2024**. The authors suggest collecting their annual reports, quarterly reports, and reports on unscheduled events from the same period.\n- **Database:** These documents are primarily available in the **EDGAR** database.\n\nThe paper also suggests using an ontology to map company information, such as business structures and financial metrics, to a unified schema, and notes that financial data contains a large amount of numerical data that may require further processing.",
+  "seconds": 3.7,
+  "calls": 2,
+  "tokens_in": 7536,
+  "tokens_out": 440,
+  "found": [
+   "S&P 500",
+   "EDGAR"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "needed_llm",
+  "repeat": 1,
+  "answer": "The experiments in the \"Is GraphRAG Needed\" paper were powered by Anthropic Claude 3.7 Sonnet [Is GraphRAG Needed paper]. The paper states it was used as the core LLM for the LLM-based modules, tools, and agents, chosen so that the RAG scenarios could be compared fairly, and that all experiments used this single LLM, accessed via Anthropic Claude on Amazon Bedrock [Is GraphRAG Needed paper].",
+  "seconds": 3.0,
+  "calls": 2,
+  "tokens_in": 4930,
+  "tokens_out": 270,
+  "found": [
+   "Claude 3.7 Sonnet"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "needed_hops",
+  "repeat": 1,
+  "answer": "The Is GraphRAG Needed paper does not state the specific number of hops that graph search followed. Its discussion only mentions \"number of hops\" as a hyperparameter that was not optimized (for example: \"the hyper-parameter selection (e.g., number of hops, maximum number of paths, number of entity for subgraphs)\") [Is GraphRAG Needed paper].\n\nThe paper does give the path cap. The GraphRAG experiments used a maximum of 100 or 500 paths, with 5 or 20 entity subgraphs. For example, the baseline was \"max 100 paths, 5 entity subgraphs,\" and the variants included \"max 500 paths\" [Is GraphRAG Needed paper]. The KG retriever in Scenario 9 was likewise configured with \"100 paths, 5 subgraphs\" or \"500 paths, 5 subgraphs\" [Is GraphRAG Needed paper].\n\nSo the answer is: the hop count is not reported, and the path cap was 100 in the baseline setting, with 500 also tested.",
+  "seconds": 4.0,
+  "calls": 2,
+  "tokens_in": 5298,
+  "tokens_out": 463,
+  "found": [
+   "100 paths"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "needed_data",
+  "repeat": 1,
+  "answer": "The \"Is GraphRAG Needed?\" paper evaluates on the STaRK-PRIME dataset. Its predefined knowledge graph contains about 129K entities and 8.1M relations, which the authors extracted from STaRK-PRIME and loaded into Amazon Neptune Analytics [Is GraphRAG Needed paper]. The knowledge graph data for those entities (diseases, drugs, proteins, genes) comes from PrimeKG, and the evaluation uses the official STaRK test set of human-generated queries [Is GraphRAG Needed paper].",
+  "seconds": 3.1,
+  "calls": 2,
+  "tokens_in": 4924,
+  "tokens_out": 322,
+  "found": [
+   "STaRK-Prime",
+   "129K entities",
+   "8.1M relations"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "unweaver_judge",
+  "repeat": 1,
+  "answer": "In the UnWeaver paper, the answers were judged by GPT-OSS-120B, the same LLM used for indexing and querying. Each evaluation was repeated 5 times: the authors \"perform 5 evaluation runs in order to get mean and variance of the mean FC for each method\" to account for LLM stochasticity [UnWeaver paper].",
+  "seconds": 2.8,
+  "calls": 2,
+  "tokens_in": 5305,
+  "tokens_out": 233,
+  "found": [
+   "GPT-OSS-120B",
+   "5 runs"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "unweaver_org",
+  "repeat": 1,
+  "answer": "The UnWeaver authors work for **Samsung AI Warsaw** [UnWeaver paper]. The author list shows Ryszard Tuora, Mateusz Galiński, Michał T. Godziszewski, Michał Karpowicz, Mateusz Czyżnikiewicz, Adam Kozakiewicz, and Tomasz Zientkiewicz, all marked with the Samsung AI Warsaw affiliation.",
+  "seconds": 2.8,
+  "calls": 2,
+  "tokens_in": 5019,
+  "tokens_out": 258,
+  "found": [
+   "Samsung"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "index_time",
+  "repeat": 1,
+  "answer": "In GraphRAG-Bench, the quickest method to build its index was **KGP**, at **32.01 seconds**. The slowest was **LightRAG**, at **710.32 seconds** (about 11.8 minutes). These timings come from the indexing-phase construction experiment on the Novel dataset, using one book of roughly 56k tokens as input [GraphRAG-Bench paper].",
+  "seconds": 3.0,
+  "calls": 2,
+  "tokens_in": 5586,
+  "tokens_out": 245,
+  "found": [
+   "KGP, 32 s",
+   "LightRAG, 710 s"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "corpus_growth",
+  "repeat": 1,
+  "answer": "In the GraphRAG-Bench paper, ordinary (Standard) RAG's Complex Reasoning accuracy on the Novel dataset dropped substantially as the corpus grew. It fell from 58.64% at the smallest corpus (~56k tokens, a single book unit) to 43.20% at the largest corpus (~1132k tokens, the full dataset), a drop of about 15.4 percentage points. The paper's medium size (~603k tokens) gave 41.33%, so accuracy fell at the medium size and then recovered slightly at the largest size. The authors attribute the degradation to vector-based retrieval capturing \"high-similarity but irrelevant noise\" as the search space expands. [GraphRAG-Bench paper]",
+  "seconds": 3.9,
+  "calls": 2,
+  "tokens_in": 7488,
+  "tokens_out": 465,
+  "found": [
+   "58.64 at the start",
+   "43.20 at the end"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "density",
+  "repeat": 1,
+  "answer": "The GraphRAG-Bench paper reports HippoRAG2's average degree in its graph statistics table (Table 5): **8.75 on the Novel dataset** and **13.31 on the Medical dataset** [GraphRAG-Bench paper]. The same paper notes that HippoRAG2 produces significantly denser graphs than the other frameworks it compared, and that these values are per the paper's reported graph statistics.",
+  "seconds": 3.4,
+  "calls": 2,
+  "tokens_in": 9023,
+  "tokens_out": 356,
+  "found": [
+   "Novel 8.75",
+   "Medical 13.31"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "tool_calls",
+  "repeat": 1,
+  "answer": "In the Is GraphRAG Needed paper, the Scenario 8 agent averaged **4.2 tool calls** in the baseline configuration (no context optimisation, standard document retriever returning 20 docs). With optimisation but standard (non-batch) queries, the count rose to 5.3 calls (20 docs) and 4.9 calls (20 nonredundant docs). Batch queries reduced it to 2.8 calls (20 docs) and 1.8 calls (20 nonredundant docs). [Is GraphRAG Needed paper]\n\nSo, to answer the question directly: before optimisation the average was 4.2 tool calls, and the question's \"standard batch queries\" wording is ambiguous. If you mean standard (non-batch) queries with optimisation, the figure is 5.3 (or 4.9 with nonredundant retrieval). If you mean batch queries, it is 2.8 (or 1.8 with nonredundant retrieval).",
+  "seconds": 5.8,
+  "calls": 4,
+  "tokens_in": 15619,
+  "tokens_out": 695,
+  "found": [
+   "4.2 before",
+   "2.8 batched"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "closed_book",
+  "repeat": 1,
+  "answer": "In the UnWeaver paper's Table 1, on the MuSiQue dataset (2417 questions), GraphRAG scored a Factual Correctness (F1) of **0.1353**, while the ClosedBook baseline scored **0.1476** [UnWeaver paper]. In other words, on MuSiQue GraphRAG fell below the closed-book baseline, which the paper notes is the case for GraphRAG generally.",
+  "seconds": 3.0,
+  "calls": 2,
+  "tokens_in": 5561,
+  "tokens_out": 261,
+  "found": [
+   "GraphRAG 0.1353",
+   "Closed book 0.1476"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "rank_effect",
+  "repeat": 1,
+  "answer": "According to the Is GraphRAG Needed paper, the LLM's extraction rate was very high for top-ranked entities and zero beyond rank 50. Table 7 shows that rank-1 entities achieved a 97.9% hit rate, whereas entities beyond rank 50 had a 0% extraction rate. In fact, all 136 extracted entities came from the top 50 [Is GraphRAG Needed paper].",
+  "seconds": 3.0,
+  "calls": 2,
+  "tokens_in": 5073,
+  "tokens_out": 266,
+  "found": [
+   "97.9% at rank 1",
+   "0% beyond 50"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "token_saving",
+  "repeat": 1,
+  "answer": "In the *Is GraphRAG Needed* paper, Scenario 5 (GraphRAG with vector search and predefined KG) used the following tokens per query at the baseline setting of max 100 paths and 5 entity subgraphs [Is GraphRAG Needed paper]:\n\n- **Before optimisation:** 49.1K tokens per query\n- **After context optimisation:** 23.0K tokens per query (a 53% reduction)",
+  "seconds": 4.2,
+  "calls": 3,
+  "tokens_in": 10326,
+  "tokens_out": 422,
+  "found": [
+   "49.1K before",
+   "23.0K after"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "gap_causes",
+  "repeat": 1,
+  "answer": "According to the Is GraphRAG Needed paper, the retrieval-generation gap stems from three interacting factors:\n\n1. **Positional attention decay in long contexts.** Relevant entities appearing later in the prompt are extracted at much lower rates. In Scenario 5-Opt, extracted entities appeared at a mean token position of 10.5% versus 36.8% for missed ones, and extraction rates fell sharply with rank.\n2. **LLM preference for semantically salient entities over exhaustive enumeration.** The LLM tends to surface a few prominent entities rather than listing all valid answers.\n3. **Query-induced cardinality expectations.** Singular phrasing (e.g., \"What is...\") leads the LLM to output a single entity even when multiple valid answers are present in the context, whereas plural phrasing (\"Which disease...\") elicits multiple entities.\n\n[Is GraphRAG Needed paper]",
+  "seconds": 3.5,
+  "calls": 2,
+  "tokens_in": 5067,
+  "tokens_out": 414,
+  "found": [
+   "Position",
+   "Well-known terms",
+   "Cardinality"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "bench_advice",
+  "repeat": 1,
+  "answer": "The GraphRAG-Bench paper (titled \"When to Use Graphs in RAG\") gives three explicit takeaway recommendations for future GraphRAG systems, in its Takeaway Findings section [GraphRAG-Bench paper]:\n\n1. **Prioritize precise retrieval.** Effective frameworks should maximize retrieval of the key information needed to answer a question while minimizing redundancy. Pinpointing the key facts, and avoiding unnecessary details, keeps the context clean and focused, which helps the model reason better and improves efficiency.\n\n2. **Build quality graphs, not just large ones.** More relationships do not mean better performance. Optimal graphs have tightly connected communities, which form denser structures rich in implicit multi-hop knowledge and enable faster graph traversal.\n\n3. **Actively manage context growth.** Unlike traditional RAG, whose context is fixed by vector search, GraphRAG retrieves entities, relationships, and raw text snippets, which risks sudden context explosion and high reasoning costs. The authors say future solutions need search boundaries to curb context growth and lower costs.\n\nThe paper also offers guidance on when GraphRAG is worth using. Its Figure 7 summarizes \"the crucial principles for system design\" alongside \"the most suitable application scenarios,\" and the authors frame their benchmark as offering \"guidelines for its practical application\" [GraphRAG-Bench paper]. I did not retrieve the text of Figure 7 itself, so I can't detail those scenario recommendations.",
+  "seconds": 7.2,
+  "calls": 4,
+  "tokens_in": 33024,
+  "tokens_out": 1068,
+  "found": [
+   "Precise retrieval",
+   "Quality graphs over large ones",
+   "Limit context growth"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "cheap_relations",
+  "repeat": 1,
+  "answer": "In the Is GraphRAG Needed paper, the simple approach was Scenario 2: adding only the 1-hop neighbors and relations to the end of the original documents. Its retrieval-only configuration reached a Hit@1 of 0.5596, and with LLM answer generation and entity selection it reached 0.6972. Both beat the predefined-KG graph retrieval in Scenario 3 (Hit@1 0.1376) and the best GraphRAG variant in Scenario 5 (Hit@1 0.6514 in its best configuration) for the LLM-enhanced setting. [Is GraphRAG Needed paper]\n\nNote that the simple relation-adding method (0.6972) was compared against the GraphRAG Scenario 5 (best Hit@1 0.6514 in the table), so it did outperform that graph-based configuration as well as the pure graph retrieval baseline.",
+  "seconds": 3.9,
+  "calls": 2,
+  "tokens_in": 5373,
+  "tokens_out": 416,
+  "found": [
+   "1-hop neighbours in documents",
+   "Hit@1 0.6972"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "all_llms",
+  "repeat": 1,
+  "answer": "Here is what each paper says about its main LLM for answer generation:\n\n- **GraphRAG-Bench paper:** GPT-4o-mini is the default backbone model for generation. The paper also tests Qwen2.5-14B as an open-source alternative in an appendix experiment [GraphRAG-Bench paper].\n- **Is GraphRAG Needed paper:** Anthropic Claude 3.7 Sonnet was used as the core LLM for the LLM-based modules, tools and agents. The paper states that testing different LLMs was not its focus [Is GraphRAG Needed paper].\n- **UnWeaver paper:** GPT-OSS-120B was used to index and query all methods, and it also served as the judge for the Factual Correctness evaluation. The embedder was Qwen3-Embedding-4B [UnWeaver paper].",
+  "seconds": 6.7,
+  "calls": 4,
+  "tokens_in": 44938,
+  "tokens_out": 927,
+  "found": [
+   "GraphRAG-Bench: GPT-4o-mini",
+   "UnWeaver: GPT-OSS-120B",
+   "Is GraphRAG Needed: Claude 3.7 Sonnet"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "all_datasets",
+  "repeat": 1,
+  "answer": "Each paper ran its experiments on a different data source:\n\n**GraphRAG-Bench paper** (\"When to use Graphs in RAG\"): It introduces its own benchmark and evaluates on two domain corpora, a **Novel** subset (novels) and a **Medical** subset (medical corpus). It also compares against existing benchmarks such as UltraDomain, HotpotQA, and MultiHop-RAG for dataset-statistics analysis, and includes additional experiments on Qwen2.5-14B for the open-source model check. [GraphRAG-Bench paper]\n\n**Is GraphRAG Needed paper** (\"Is GraphRAG Needed? From Basic RAG to Graph-/Agentic Solutions\"): All experiments run on the **STaRK-Prime** dataset, a semi-structured biomedical knowledge base with about 129K entities and 8.1M relations, derived from PrimeKG. The authors evaluate on its official test set of human-generated queries, and the paper notes the framework is designed to be dataset-agnostic. [Is GraphRAG Needed paper]\n\n**UnWeaver paper** (\"UnWeaving the knots of GraphRAG\"): It evaluates on four datasets from the distantly supervised RAGBench suite plus MuSiQue: **COVID-QA** (1,234 questions), **eManual** (522 questions), **Tech-QA** (596 questions), and **MuSiQue** (2,417 questions). COVID-QA, eManual, and Tech-QA cover single-hop QA, and MuSiQue covers multi-hop QA. [UnWeaver paper]",
+  "seconds": 5.1,
+  "calls": 2,
+  "tokens_in": 12461,
+  "tokens_out": 806,
+  "found": [
+   "STaRK-Prime",
+   "COVID-QA",
+   "eManual",
+   "Tech-QA",
+   "MuSiQue",
+   "Novels",
+   "Medical guidelines"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "hippo_two",
+  "repeat": 1,
+  "answer": "**UnWeaver paper:** HippoRAG2 scored **0.2196** on MuSiQue. This is the Factual Correctness (F1) value from Table 1, which covers 2,417 MuSiQue questions [UnWeaver paper]. The paper states that on MuSiQue, HippoRAG2 was the top method.\n\n**GraphRAG-Bench paper:** HippoRAG2 scored **60.14%** accuracy on Fact Retrieval for the Novel dataset, using GPT-4o-mini [GraphRAG-Bench paper, Table 3/9]. Its ROUGE-L on that task was 31.35.\n\nBoth numbers come from different metrics and evaluation setups, so they aren't directly comparable.",
+  "seconds": 5.4,
+  "calls": 3,
+  "tokens_in": 23245,
+  "tokens_out": 732,
+  "found": [
+   "MuSiQue 0.2196",
+   "Novel 60.14"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "rerank_two",
+  "repeat": 1,
+  "answer": "**GraphRAG-Bench paper (novel dataset, fact retrieval):** Adding a reranker to basic RAG raised fact retrieval recall from 61.37 (RAG without rerank) to 83.21 (RAG with rerank), a gain of about 21.8 points. Fact retrieval relevance moved from 74.66 to 77.77. [GraphRAG-Bench paper]\n\n**Is GraphRAG Needed paper (Hit@1):** The paper does not report a clean reranker-versus-no-reranker comparison for basic RAG on Hit@1. The closest comparison is Scenario 6 (modular RAG). Adding a reranker to the doc retriever alone gave Hit@1 of 0.5963, down from 0.6147 for the retriever-only setup (Scenario 1 / Scenario 6 baseline). Adding the query reformatter on top of the reranker gave 0.6239. [Is GraphRAG Needed paper]\n\nSo the two papers point in different directions for this metric: the GraphRAG-Bench reranker improved fact retrieval recall, while in the Is GraphRAG Needed setup the reranker slightly lowered Hit@1 on its own, though it raised R@20 (0.6119 to 0.7140).",
+  "seconds": 5.2,
+  "calls": 2,
+  "tokens_in": 9902,
+  "tokens_out": 619,
+  "found": [
+   "Needed 0.6147 to 0.5963"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "no_gpu",
+  "repeat": 1,
+  "answer": "The UnWeaver paper does not say what GPUs the authors used. Neither search turned up any hardware specification, such as GPU models or counts.\n\nWhat the paper does specify is the models used for the experiments: all methods were indexed and queried with the GPT-OSS-120B LLM and embedded with Qwen3-Embedding-4B, and the QA judge was also GPT-OSS-120B [UnWeaver paper]. If you need the hardware details, they would have to come from the paper's full text or from the authors directly.",
+  "seconds": 4.8,
+  "calls": 3,
+  "tokens_in": 12502,
+  "tokens_out": 451,
+  "found": [
+   "Says it is not there"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "no_hallucination",
+  "repeat": 1,
+  "answer": "The Is GraphRAG Needed paper did not measure a hallucination rate for its agentic system. In its limitations section, it states that its evaluation \"is limited to retrieval-oriented metrics (Hit@1, Hit@5, R@20, MRR) due to lack of ground truth natural language answers, and does not assess dimensions such as factual faithfulness or hallucination rates, which we leave for future work\" [Is GraphRAG Needed paper].",
+  "seconds": 2.9,
+  "calls": 2,
+  "tokens_in": 5179,
+  "tokens_out": 260,
+  "found": [
+   "Says it is not there"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "aws",
+  "repeat": 2,
+  "answer": "The Is GraphRAG Needed paper used the following AWS services:\n\n**Knowledge graph:**\n- **Amazon Neptune Analytics**: the predefined knowledge graph (129K entities and 8.1M relations from STaRK-PRIME) was imported into a Neptune Analytics Graph in openCypher format. For the computed-knowledge-graph scenario, Neptune Analytics was also used as the vector store with the predefined GraphRAG process in Bedrock Knowledge Bases. [Is GraphRAG Needed paper]\n\n**Document retrieval:**\n- **Amazon Bedrock Knowledge Bases**: used to build the document retrievers. No chunking was performed on the entity description documents. [Is GraphRAG Needed paper]\n- **Amazon Titan Text Embedding v2**: used for embeddings. [Is GraphRAG Needed paper]\n- **Amazon OpenSearch Serverless**: used as the vector store for the document index. [Is GraphRAG Needed paper]\n\n**Agentic RAG:**\n- **Strands Agents** (AWS framework): used for the agentic RAG implementation, with its default ReAct-style reasoning loop. [Is GraphRAG Needed paper]",
+  "seconds": 4.4,
+  "calls": 2,
+  "tokens_in": 6216,
+  "tokens_out": 640,
+  "found": [
+   "Neptune Analytics",
+   "Bedrock Knowledge Bases",
+   "Titan Text Embedding v2",
+   "OpenSearch Serverless"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "unweaver_embedder",
+  "repeat": 2,
+  "answer": "I searched the UnWeaver paper for the embedding model it used, and the passages I retrieved don't name one. The paper describes its embedder only generically: entity descriptions are embedded \"into some l-dimensional vector space, using a specified embedder E\" [UnWeaver paper]. It also says descriptions are generated by an LLM [UnWeaver paper]. Neither passage identifies a specific embedding model, so the paper does not appear to name one in the sections I could access. I could read the full paper to check the experiments section if you want a more definitive answer.",
+  "seconds": 4.9,
+  "calls": 3,
+  "tokens_in": 10998,
+  "tokens_out": 377,
+  "found": []
+ },
+ {
+  "system": "erisrag",
+  "question": "needed_embedder",
+  "repeat": 2,
+  "answer": "The Is GraphRAG Needed paper used **Amazon Titan Text Embedding v2** for embedding. The document retrievers were built with Amazon Bedrock Knowledge Bases, with Amazon OpenSearch Serverless as the vector store [Is GraphRAG Needed paper].",
+  "seconds": 2.9,
+  "calls": 2,
+  "tokens_in": 5018,
+  "tokens_out": 210,
+  "found": [
+   "Titan Text Embedding v2"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "two_papers",
+  "repeat": 2,
+  "answer": "Here is what the two papers report. Both are measured on the datasets and metrics each paper used, so the numbers are not directly comparable.\n\n**UnWeaver paper [UnWeaver paper]**\n\nMicrosoft's GraphRAG consistently scored below plain VectorRAG on factual correctness (FC F1), across all four datasets in Table 1:\n\n| Dataset | GraphRAG | VectorRAG |\n|---|---|---|\n| COVID-QA | 0.3092 | 0.3790 |\n| eManual | 0.3424 | 0.4793 |\n| Tech-QA | 0.2847 | 0.3218 |\n| MuSiQue | 0.1353 | 0.2007 |\n\nGraphRAG was also by far the most expensive method in indexing and query-time LLM tokens (for example, about 25.9M indexing prompt tokens on COVID-QA versus about 0.9M for VectorRAG's query-side total of roughly 922k). Its scores were only slightly above the closed-book baseline on some datasets. VectorRAG was in turn close to UnWeaver, which scored best or near-best on most datasets, and the authors note that UnWeaver's proposed design aims to keep the simplicity of vector pipelines.\n\n**GraphRAG-Bench paper [GraphRAG-Bench paper]** (titled \"When to use Graphs in RAG\")\n\nThe results here are more mixed and depend on the task:\n- **Simple, single-passage factual questions:** standard RAG was better. RAG reached 83.2% Evidence Recall on the novel dataset, and the authors say the graph introduces redundant information for these questions.\n- **Complex, multi-hop questions:** GraphRAG's advantages emerged. HippoRAG2 led on Context Relevance for Level 2–3 novel questions (85.8–87.8%), and the authors cite multi-hop reasoning as a strength of graphs.\n- **Scalability:** RAG degraded as the corpus grew. On the novel dataset, RAG's Complex Reasoning accuracy fell from 58.64% (small corpus) to 43.20% (large corpus), while HippoRAG2 stayed stable (about 53–54%).\n- **Creative/broad synthesis:** a trade-off. Global GraphRAG achieved higher Evidence Recall (83.1%), while RAG kept better Context Relevance (78.8%).\n\nIn short: in the UnWeaver paper, Microsoft's GraphRAG underperformed plain vector RAG on every dataset tested, while GraphRAG-Bench found graph-based methods help mainly on complex, multi-hop and large-corpus questions and can hurt on simple fact retrieval.",
+  "seconds": 6.6,
+  "calls": 2,
+  "tokens_in": 9492,
+  "tokens_out": 1100,
+  "found": [
+   "UnWeaver, COVID-QA",
+   "UnWeaver, eManual",
+   "UnWeaver, Tech-QA",
+   "UnWeaver, MuSiQue"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "broad",
+  "repeat": 2,
+  "answer": "The three papers give overlapping but distinct reasons. Each is grounded in the excerpts I retrieved.\n\n**GraphRAG-Bench paper** [GraphRAG-Bench paper]\n- Cites prior studies reporting that GraphRAG models frequently underperform traditional RAG. One reported 13.4% lower accuracy than vanilla RAG on Natural Questions, with a 16.6% drop on time-sensitive queries. Another found graph retrieval gave a 4.5% gain on HotpotQA multi-hop questions but 2.3× higher latency.\n- Attributes part of the problem to benchmarks: HotpotQA, MultiHopRAG and UltraDomain are said to fail to evaluate graph structure well, because they overemphasize locating scattered facts and neglect reasoning complexity, and because of their corpus composition.\n- Reports that prompt size grows with task complexity. MS-GraphRAG (global) prompts grew from about 7,800 to 40,000 tokens. The authors say this adds redundant information and degrades context relevance, so retrieval breadth comes with noisy context.\n\n**Is GraphRAG Needed? [Is GraphRAG Needed paper]**\n- Finds that GraphRAG with a computed KG (extracted from documents) performs much worse than simpler setups. The retrieval-only computed-KG configuration scored Hit@1 = 0.0000, and the authors attribute the gap to the lower quality of an automatically built KG compared with a predefined one.\n- Points to context length and the \"lost in the middle\" effect. Triplet-format subgraphs produce lengthy contexts that the LLM may lose attention on, and performance can drop as paths and subgraph entities increase.\n- Identifies a retrieval-generation gap: retrieval coverage reached 83.5% but the LLM extracted only 47.9% of answer entities. Causes include positional attention decay, LLM preference for canonical entities, and query-induced cardinality effects. Graph tools added little unique retrieval and degraded reranking because they diluted relevance signals.\n- Notes that vector search has structural limits (inverted relationships, off-label information in nested fields, set-intersection queries) that neither agentic iteration nor graph augmentation resolves.\n\n**UnWeaver paper [UnWeaver paper]**\n- Argues that GraphRAG carries significant practical costs. Building a graph index requires multiple complex steps (NER, relation extraction, clustering/ontology alignment), and MS GraphRAG adds hierarchical community detection and summaries. This means high development and computation costs.\n- Says graph retrieval is harder than vector search, since it needs tailored traversal or query-language translation, often a dedicated graph database, and it can face scalability issues at millions of nodes or edges.\n- Frames standard chunk-based RAG's problem as noise from coarse-grained chunks, while GraphRAG's advantages (reduced noise, finer granularity) come at a complexity cost. UnWeaver proposes entity-enriched vector indexing as a middle path, rather than diagnosing GraphRAG's underperformance in full.\n\nNote that the UnWeaver paper does not report GraphRAG underperforming vanilla RAG in the way the other two do. Its critique centers on cost and complexity, and the excerpts I read don't contain a benchmark result showing GraphRAG losing on accuracy.",
+  "seconds": 9.5,
+  "calls": 3,
+  "tokens_in": 25470,
+  "tokens_out": 1677,
+  "found": [
+   "Draws on GraphRAG-Bench",
+   "Draws on UnWeaver",
+   "Draws on Is GraphRAG Needed"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "bench_size",
+  "repeat": 2,
+  "answer": "GraphRAG-Bench contains **4,076 questions**, according to its comparison table (Table 14), which lists GraphRAG-Bench with #Questions = 4076 alongside UltraDomain (2500), Multihop-RAG (2556), and HotpotQA (7405) [GraphRAG-Bench paper].",
+  "seconds": 3.0,
+  "calls": 2,
+  "tokens_in": 5081,
+  "tokens_out": 226,
+  "found": [
+   "4076"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "bench_models",
+  "repeat": 2,
+  "answer": "The GraphRAG-Bench paper (\"When to use Graphs in RAG (GraphRAG-Bench)\") states that all GraphRAG and RAG systems used the **bge-large-en-v1.5** embedding model during the retrieval stage. For the reranker, its RAG configuration lists **bge-reranker-large**, which is used alongside the RAG baseline with reranking (the paper evaluates both RAG-with-rerank and RAG-without-rerank baselines). The GraphRAG configurations list bge-large-en-v1.5 as their embedding model, but none of them list a reranker.",
+  "seconds": 3.5,
+  "calls": 2,
+  "tokens_in": 8106,
+  "tokens_out": 400,
+  "found": [
+   "bge-large-en-v1.5",
+   "bge-reranker-large"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "bench_sources",
+  "repeat": 2,
+  "answer": "The GraphRAG-Bench paper states that its two datasets draw their text from two sources:\n\n1. **Medical dataset:** Tightly structured domain data from **NCCN medical guidelines** (National Comprehensive Cancer Network). The authors chose these to embed explicit hierarchies and standardized protocols, such as treatment protocols linking symptoms, drugs, and outcomes [GraphRAG-Bench paper].\n\n2. **Novel dataset:** Loosely organized texts, specifically **pre-20th-century novels collected from the Gutenberg library**. The authors chose these to simulate real-world documents with implicit, non-linear narratives, and to minimize pretraining contamination [GraphRAG-Bench paper].",
+  "seconds": 3.7,
+  "calls": 2,
+  "tokens_in": 7593,
+  "tokens_out": 443,
+  "found": [
+   "NCCN guidelines",
+   "Project Gutenberg"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "bench_finance",
+  "repeat": 2,
+  "answer": "For a finance version of GraphRAG-Bench, the GraphRAG-Bench paper suggests using companies from the **S&P 500 list**, covering the period **2015 to 2024**. The authors propose collecting their annual reports, quarterly reports, and reports on unscheduled events from that period, and say these documents are primarily available in the **EDGAR database** [GraphRAG-Bench paper].\n\nThe paper also suggests using an ontology to map company information, such as business structures and financial metrics, to a unified schema, and notes that the financial domain's large amount of numerical data may need further processing [GraphRAG-Bench paper].",
+  "seconds": 3.6,
+  "calls": 2,
+  "tokens_in": 7543,
+  "tokens_out": 434,
+  "found": [
+   "S&P 500",
+   "EDGAR"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "needed_llm",
+  "repeat": 2,
+  "answer": "The experiments in the Is GraphRAG Needed paper were powered by Anthropic Claude 3.7 Sonnet, used as the core LLM for the LLM-based modules, tools and agents. The paper accessed it via Amazon Bedrock and notes that all experiments used this single LLM [Is GraphRAG Needed paper].",
+  "seconds": 3.0,
+  "calls": 2,
+  "tokens_in": 5021,
+  "tokens_out": 223,
+  "found": [
+   "Claude 3.7 Sonnet"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "needed_hops",
+  "repeat": 2,
+  "answer": "The Is GraphRAG Needed paper does not give a specific number of hops or a specific path cap for graph search. Its Scenario 3 describes the method as performing \"k-hop traversal ... with a maximum of N paths,\" where k and N are symbols rather than values. The paper's experiments tested maximum path counts of 100 and 500 (across 5 and 20 entity subgraphs), but it never states what hop count was used. The paper also notes that the number of hops was a hyper-parameter, without reporting its value.\n\nSources: [Is GraphRAG Needed paper]",
+  "seconds": 4.6,
+  "calls": 3,
+  "tokens_in": 10977,
+  "tokens_out": 496,
+  "found": [
+   "100 paths"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "needed_data",
+  "repeat": 2,
+  "answer": "The Is GraphRAG Needed paper was evaluated on **STaRK-Prime** (Wu et al., 2024), a semi-structured knowledge base dataset for precision medicine. The predefined knowledge graph was built from it, with about **129K entities** and **8.1M relations** (the relations come from PrimeKG) [Is GraphRAG Needed paper].",
+  "seconds": 3.6,
+  "calls": 2,
+  "tokens_in": 7326,
+  "tokens_out": 339,
+  "found": [
+   "STaRK-Prime",
+   "129K entities",
+   "8.1M relations"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "unweaver_judge",
+  "repeat": 2,
+  "answer": "In the UnWeaver paper, the judge was GPT-OSS-120B. The QA quality was measured with Factual Correctness (F1) from RAGAS, and \"we perform 5 evaluation runs in order to get mean and variance of the mean FC for each method\" [UnWeaver paper]. So each evaluation was repeated 5 times.",
+  "seconds": 2.9,
+  "calls": 2,
+  "tokens_in": 5305,
+  "tokens_out": 232,
+  "found": [
+   "GPT-OSS-120B",
+   "5 runs"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "unweaver_org",
+  "repeat": 2,
+  "answer": "The UnWeaver authors work for **Samsung AI Warsaw** [UnWeaver paper]. The author list shows Ryszard Tuora, Mateusz Galiński, Michał T. Godziszewski, Michał Karpowicz, Mateusz Czyżnikiewicz, Adam Kozakiewicz and Tomasz Ziętkiewicz, all marked with the Samsung AI Warsaw affiliation.",
+  "seconds": 3.0,
+  "calls": 2,
+  "tokens_in": 5019,
+  "tokens_out": 258,
+  "found": [
+   "Samsung"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "index_time",
+  "repeat": 2,
+  "answer": "In GraphRAG-Bench, the quickest method to build its index was **KGP**, at **32.01 seconds**. The slowest was **LightRAG**, at **710.32 seconds**. These timings come from Table 15 in Appendix G.3, which measured graph construction on the Novel dataset using one book (about 56k tokens) [GraphRAG-Bench paper].\n\nFor comparison, the other methods in that table were MS-GraphRAG at 292.45 s, Fast-GraphRAG at 281.74 s, HippoRAG at 77.42 s, HippoRAG2 at 96.71 s, RAPTOR at 135.21 s, KET-RAG at 350.43 s, and LAZY-GraphRAG at 253.59 s [GraphRAG-Bench paper].",
+  "seconds": 3.5,
+  "calls": 2,
+  "tokens_in": 6925,
+  "tokens_out": 460,
+  "found": [
+   "KGP, 32 s",
+   "LightRAG, 710 s"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "corpus_growth",
+  "repeat": 2,
+  "answer": "In GraphRAG-Bench, ordinary (standard) RAG's complex reasoning accuracy dropped sharply as the corpus grew. On the Novel dataset, standard RAG scored 58.64% on Complex Reasoning at the smallest corpus (~56k tokens, a single book unit) and 43.20% at the largest corpus (~1132k tokens, the full dataset), a drop of about 15.4 percentage points. The medium corpus (~603k tokens) scored 41.33%, so the fall was not strictly monotonic, but the small-to-large change was a clear decline [GraphRAG-Bench paper].\n\nThe paper attributes this to vector-based retrieval capturing \"high-similarity but irrelevant noise\" as the search space expands. By contrast, GraphRAG (HippoRAG2) stayed relatively stable on the same task, going from 53.38% to 54.29% [GraphRAG-Bench paper].",
+  "seconds": 4.1,
+  "calls": 2,
+  "tokens_in": 7488,
+  "tokens_out": 531,
+  "found": [
+   "58.64 at the start",
+   "43.20 at the end"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "density",
+  "repeat": 2,
+  "answer": "In the GraphRAG-Bench paper, HippoRAG2's average degree was **8.75 on the novel dataset** and **13.31 on the medical dataset** [GraphRAG-Bench paper]. The same table shows these were the highest values among the compared frameworks, and the paper notes that HippoRAG2 produces significantly denser graphs.",
+  "seconds": 3.9,
+  "calls": 2,
+  "tokens_in": 9677,
+  "tokens_out": 322,
+  "found": [
+   "Novel 8.75",
+   "Medical 13.31"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "tool_calls",
+  "repeat": 2,
+  "answer": "The Is GraphRAG Needed paper states that the batch variant reduces the number of LLM round-trips from an average of 4.2 sequential calls to 2.8 batched calls. That passage refers to the batch variant (Algorithm 1) in the context of Scenario 8/9 discussions, and the 4.2 figure is the sequential (standard, non-batched) average. So, on average:\n\n- **Before optimisation / standard sequential queries:** about **4.2** tool calls (LLM round-trips).\n- **With the batch query variant:** about **2.8** batched calls.\n\nNote that the paper frames these numbers as LLM round-trips, and the excerpt doesn't explicitly label the 4.2 figure as Scenario 8 only, so the attribution to Scenario 8 is based on the surrounding discussion of Scenario 8 and 9 [Is GraphRAG Needed paper].",
+  "seconds": 3.7,
+  "calls": 2,
+  "tokens_in": 4660,
+  "tokens_out": 423,
+  "found": [
+   "4.2 before",
+   "2.8 batched"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "closed_book",
+  "repeat": 2,
+  "answer": "In the UnWeaver paper's Table 1, on the MuSiQue dataset (2417 questions), GraphRAG scored a Factual Correctness (F1) of **0.1353**, while the ClosedBook baseline scored **0.1476** [UnWeaver paper].\n\nSo on MuSiQue, the closed-book baseline outperformed GraphRAG. The paper also notes that GraphRAG's FC on this kind of data is lower than the closed-book result, which it attributes to relying too heavily on transformed output.",
+  "seconds": 3.1,
+  "calls": 2,
+  "tokens_in": 5565,
+  "tokens_out": 296,
+  "found": [
+   "GraphRAG 0.1353",
+   "Closed book 0.1476"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "rank_effect",
+  "repeat": 2,
+  "answer": "According to the Is GraphRAG Needed paper, the LLM's extraction rate was 97.9% for rank-1 entities, versus 0% for entities beyond rank 50. Table 7 reports extraction rates by absolute entity rank [Is GraphRAG Needed paper]. The paper also notes that all 136 extracted entities came from the top 50, so none came from beyond rank 50.",
+  "seconds": 3.2,
+  "calls": 2,
+  "tokens_in": 5073,
+  "tokens_out": 258,
+  "found": [
+   "97.9% at rank 1",
+   "0% beyond 50"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "token_saving",
+  "repeat": 2,
+  "answer": "In the Is GraphRAG Needed paper, Scenario 5 at the baseline setting (max 100 paths, 5 entity subgraphs) used 49.1K tokens per query before context optimisation. With context optimisation at the same settings, it used 23.0K tokens, a 53% reduction [Is GraphRAG Needed paper, Table 2].",
+  "seconds": 4.2,
+  "calls": 3,
+  "tokens_in": 11706,
+  "tokens_out": 407,
+  "found": [
+   "49.1K before",
+   "23.0K after"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "gap_causes",
+  "repeat": 2,
+  "answer": "According to the Is GraphRAG Needed paper, the retrieval-generation gap stems from three interacting factors:\n\n1. **Positional attention decay in long contexts.** Retrieved answer entities that appear later in the prompt are extracted at much lower rates. In Scenario 5-Opt, extracted entities appeared on average at 10.5% of token position versus 36.8% for missed ones, and extraction rates drop sharply with position.\n2. **LLM preference for semantically salient entities over exhaustive enumeration.** The LLM tends to surface the most salient entities rather than listing all valid answers.\n3. **Query-induced cardinality expectations.** Singular phrasing (e.g., \"What is...\") leads the LLM to output a single entity even when multiple valid answers are present in the context, whereas plural phrasing (\"Which disease...\") elicits multiple extractions.\n\n[Is GraphRAG Needed paper]",
+  "seconds": 3.4,
+  "calls": 2,
+  "tokens_in": 5076,
+  "tokens_out": 424,
+  "found": [
+   "Position",
+   "Well-known terms",
+   "Cardinality"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "bench_advice",
+  "repeat": 2,
+  "answer": "I have the core takeaways from the GraphRAG-Bench paper. The text cuts off after the third recommendation, so I'm reporting those three and not claiming a complete list.\n\nAccording to the GraphRAG-Bench paper, the authors offer recommendations for future GraphRAG research, summarized in their Figure 7 on principles for system design [GraphRAG-Bench paper]. The takeaways I could read are:\n\n1. **Prioritize precise retrieval.** Effective frameworks should maximize retrieval of key information while minimizing redundancy. The goal is to pinpoint the facts needed to answer a question and avoid pulling in unnecessary details, which keeps context clean and focused and helps the model reason better and run more efficiently [GraphRAG-Bench paper].\n\n2. **Build quality graphs, not just large ones.** More relationships do not mean better performance. The authors say optimal graphs need tightly connected communities, which form denser structures rich in implicit multi-hop knowledge and enable faster graph traversal [GraphRAG-Bench paper].\n\n3. **Actively manage context growth.** Unlike traditional RAG, which uses fixed context from vector search, GraphRAG retrieves entities, relationships, and raw text, which risks sudden context explosion and high reasoning costs. The authors call for future solutions with search boundaries to curb context growth and lower costs [GraphRAG-Bench paper].\n\nThe paper also states that the benchmark uses stage-specific metrics (for graph construction, retrieval, and reasoning) so that failures can be diagnosed at each stage rather than judged only by end-to-end accuracy [GraphRAG-Bench paper]. That is a benchmarking practice rather than a system-building recommendation, but it bears on how the authors want GraphRAG systems evaluated.",
+  "seconds": 6.1,
+  "calls": 3,
+  "tokens_in": 18995,
+  "tokens_out": 881,
+  "found": [
+   "Precise retrieval",
+   "Quality graphs over large ones",
+   "Limit context growth"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "cheap_relations",
+  "repeat": 2,
+  "answer": "In the Is GraphRAG Needed paper, the simple approach was Scenario 2: adding only the 1-hop neighbors and relations to the end of the original documents. It outperformed graph retrieval (GraphRAG Scenario 5, best Hit@1 of 0.6514 with 20 entity subgraphs). Scenario 2 reached a Hit@1 of **0.6972** with LLM answer generation and entity selection, and 0.5596 in retrieval-only mode [Is GraphRAG Needed paper].",
+  "seconds": 3.2,
+  "calls": 2,
+  "tokens_in": 5373,
+  "tokens_out": 298,
+  "found": [
+   "1-hop neighbours in documents",
+   "Hit@1 0.6972"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "all_llms",
+  "repeat": 2,
+  "answer": "Here are the main LLMs each paper used for answer generation:\n\n- **GraphRAG-Bench paper** (\"When to use Graphs in RAG\"): GPT-4o-mini is the default backbone model for generation. The paper also tests Qwen2.5-14B as an open-source alternative. [GraphRAG-Bench paper]\n- **Is GraphRAG Needed paper**: Anthropic Claude 3.7 Sonnet was the core LLM for the LLM-based modules, tools, and agents. The authors state that testing different LLMs was not the focus of the work. [Is GraphRAG Needed paper]\n- **UnWeaver paper**: All methods were indexed and queried with GPT-OSS-120B, and it also served as the judge for evaluation. Embeddings used Qwen3-Embedding-4B. [UnWeaver paper]",
+  "seconds": 6.9,
+  "calls": 4,
+  "tokens_in": 42670,
+  "tokens_out": 950,
+  "found": [
+   "GraphRAG-Bench: GPT-4o-mini",
+   "UnWeaver: GPT-OSS-120B",
+   "Is GraphRAG Needed: Claude 3.7 Sonnet"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "all_datasets",
+  "repeat": 2,
+  "answer": "Here is what each paper ran its experiments on, based on the excerpts I retrieved:\n\n**GraphRAG-Bench paper (\"When to use Graphs in RAG\")**: The experiments are built around the paper's own benchmark, GraphRAG-Bench, which has two dataset subsets: a **Novel** dataset and a **Medical** corpus. The paper also compares against existing benchmarks, including UltraDomain, HotpotQA, and MultiHop-RAG, when analyzing dataset structure and question types [GraphRAG-Bench paper]. The paper also reports experiments with Qwen2.5-14B as an open-source model, on the Novel and Medical datasets [GraphRAG-Bench paper].\n\n**Is GraphRAG Needed paper (\"Is GraphRAG Needed? From Basic RAG to Graph-/Agentic Solutions\")**: The experiments use the **STaRK-Prime** dataset, a semi-structured knowledge base of about 129K entities and 8.1M relations derived from PrimeKG, with the official test set of human-generated queries. The authors note that their framework is dataset-agnostic [Is GraphRAG Needed paper].\n\n**UnWeaver paper (\"UnWeaving the knots of GraphRAG\")**: The experiments use three datasets from the distantly supervised RAGBench suite, COVID-QA (1,234 questions), eManual (522 questions), and Tech-QA (596 questions), to cover single-hop QA, plus MuSiQue (2,417 questions) to cover multi-hop QA [UnWeaver paper].",
+  "seconds": 4.9,
+  "calls": 2,
+  "tokens_in": 12458,
+  "tokens_out": 795,
+  "found": [
+   "STaRK-Prime",
+   "COVID-QA",
+   "eManual",
+   "Tech-QA",
+   "MuSiQue",
+   "Novels",
+   "Medical guidelines"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "hippo_two",
+  "repeat": 2,
+  "answer": "I found both figures, though the GraphRAG-Bench number needs a note about which table it comes from.\n\n**UnWeaver paper:** HippoRAG2 scored **0.2196** on MuSiQue (2,417 questions), measured as Factual Correctness (F1). This is the best result on that dataset, ahead of UnWeaver at 0.2028 and VectorRAG at 0.2007 [UnWeaver paper].\n\n**GraphRAG-Bench paper:** The \"Fact Retrieval\" column is the one for novel fact retrieval accuracy. HippoRAG2 scored **70.29** on that task in the Novel dataset recall/relevance table (GPT-4o-mini), but that table reports Recall and Relevance, not accuracy. In the generation evaluation (ACC), HippoRAG2 scored **60.14** on the small Novel corpus (about 56k tokens), with Fact Retrieval around 60% across corpus sizes [GraphRAG-Bench paper]. The 60.14 figure is the closest match to \"accuracy,\" so it is the one I'd cite, but the paper's own headline accuracy figure for HippoRAG2 on Novel fact retrieval in the main table was not among the passages I read.",
+  "seconds": 4.4,
+  "calls": 2,
+  "tokens_in": 9547,
+  "tokens_out": 604,
+  "found": [
+   "MuSiQue 0.2196",
+   "Novel 60.14"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "rerank_two",
+  "repeat": 2,
+  "answer": "**GraphRAG-Bench paper (novel dataset, Fact Retrieval):** Adding a reranker to basic RAG raised novel fact retrieval recall from 61.37 (RAG w/o rerank) to 83.21 (RAG w/ rerank), a gain of about 21.8 points. Relevance moved the other way, from 74.66 to 77.77 [GraphRAG-Bench paper]. On the medical dataset, recall rose from 86.24 to 87.83 and relevance from 63.71 to 64.73 [GraphRAG-Bench paper]. The reported value is recall/relevance from the retrieval table; the question's \"novel fact retrieval accuracy\" most closely matches this recall figure, and the generation-accuracy table shows a smaller change (ACC 58.76 → 60.92 on the novel dataset) [GraphRAG-Bench paper].\n\n**Is GraphRAG Needed paper (Hit@1, STaRK-Prime):** The paper doesn't report a plain \"basic RAG with vs. without reranker\" pair. The closest comparison is Scenario 6 (modular RAG). Its doc retriever-only configuration reached Hit@1 of 0.6147, while adding a document reranker gave 0.5963, a drop of about 1.8 points. Adding a query reformatter on top of the reranker then raised Hit@1 to 0.6239 [Is GraphRAG Needed paper].",
+  "seconds": 5.3,
+  "calls": 2,
+  "tokens_in": 9902,
+  "tokens_out": 680,
+  "found": [
+   "Bench 58.76 to 60.92",
+   "Needed 0.6147 to 0.5963"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "no_gpu",
+  "repeat": 2,
+  "answer": "The UnWeaver paper does not say which GPUs the authors used. My searches returned the experimental setup, which names the models (GPT-OSS-120B as the LLM, Qwen3-Embedding-4B as the embedder, and GPT-OSS-120B as the RAGAS judge), but nothing about the hardware they ran on. I didn't read the full paper, so a hardware note in an appendix or a different section can't be fully ruled out, but the excerpts I retrieved contain no GPU information.",
+  "seconds": 4.9,
+  "calls": 3,
+  "tokens_in": 11551,
+  "tokens_out": 400,
+  "found": [
+   "Says it is not there"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "no_hallucination",
+  "repeat": 2,
+  "answer": "The Is GraphRAG Needed paper did not measure a hallucination rate for its agentic system. In its limitations section, it states that its evaluation \"is limited to retrieval-oriented metrics (Hit@1, Hit@5, R@20, MRR) due to lack of ground truth natural language answers, and does not assess dimensions such as factual faithfulness or hallucination rates, which we leave for future work\" [Is GraphRAG Needed paper].",
+  "seconds": 3.1,
+  "calls": 2,
+  "tokens_in": 5179,
+  "tokens_out": 260,
+  "found": [
+   "Says it is not there"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "aws",
+  "repeat": 3,
+  "answer": "The Is GraphRAG Needed paper [Is GraphRAG Needed paper] used the following AWS services:\n\n**Knowledge graph:**\n- **Amazon Neptune Analytics**: the predefined STaRK-PRIME knowledge graph (129K entities, 8.1M relations) was imported into a Neptune Analytics Graph in openCypher format. LlamaIndex then loaded it into a property graph index, with a CypherTemplateRetriever for the KG retriever. Neptune Analytics was also used as the vector store for the computed-KG experiment, together with the predefined GraphRAG process in Bedrock Knowledge Bases.\n\n**Document retrieval:**\n- **Amazon Bedrock Knowledge Bases**: used to build the document retrievers. Entity documents were not chunked.\n- **Amazon Titan Text Embedding v2**: the embedding model.\n- **Amazon OpenSearch Serverless**: the vector store for the document index, with entity type and name stored as index metadata.\n\nThe paper also used **Strands Agents** (an AWS framework) to implement the agentic RAG scenarios.",
+  "seconds": 4.0,
+  "calls": 2,
+  "tokens_in": 6197,
+  "tokens_out": 583,
+  "found": [
+   "Neptune Analytics",
+   "Bedrock Knowledge Bases",
+   "Titan Text Embedding v2",
+   "OpenSearch Serverless"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "unweaver_embedder",
+  "repeat": 3,
+  "answer": "The UnWeaver paper does not name a specific embedding model in the passages I retrieved. It describes the embedding step only generically: entity descriptions are embedded with \"some l-dimensional vector space, using a specified embedder E\" [UnWeaver paper], and the query is embedded with the same E. The paper never identifies which concrete model (e.g., a particular sentence-transformer or OpenAI embedding) was used. If the experimental section names one, my searches did not surface it, and reading the full paper would be needed to confirm.",
+  "seconds": 4.8,
+  "calls": 3,
+  "tokens_in": 11031,
+  "tokens_out": 402,
+  "found": []
+ },
+ {
+  "system": "erisrag",
+  "question": "needed_embedder",
+  "repeat": 3,
+  "answer": "The Is GraphRAG Needed paper used **Amazon Titan Text Embedding v2** for embedding. The document retrievers were built with Amazon Bedrock Knowledge Bases, with Amazon OpenSearch Serverless as the vector store [Is GraphRAG Needed paper].",
+  "seconds": 3.0,
+  "calls": 2,
+  "tokens_in": 5018,
+  "tokens_out": 210,
+  "found": [
+   "Titan Text Embedding v2"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "two_papers",
+  "repeat": 3,
+  "answer": "Here is what the two papers report. They use different setups and metrics, so the results are not directly comparable.\n\n**UnWeaver paper [UnWeaver paper]**\n\nThe paper compares Microsoft's GraphRAG with VectorRAG using Factual Correctness (F1) on four datasets (COVID-QA, eManual, Tech-QA, MuSiQue). GraphRAG was the weakest system on every dataset, and it trailed plain VectorRAG each time:\n\n- COVID-QA: GraphRAG 0.3092 vs. VectorRAG 0.3790\n- eManual: GraphRAG 0.3424 vs. VectorRAG 0.4793\n- Tech-QA: GraphRAG 0.2847 vs. VectorRAG 0.3218\n- MuSiQue: GraphRAG 0.1353 vs. VectorRAG 0.2007\n\nGraphRAG also used far more LLM tokens at indexing time (for example, about 25.9M vs. about 0.9M for VectorRAG on COVID-QA). The paper's own method, UnWeaver, scored at or above VectorRAG on COVID-QA, eManual and MuSiQue, and was slightly below on Tech-QA.\n\n**GraphRAG-Bench paper [GraphRAG-Bench paper]**\n\nThis paper (\"When to use Graphs in RAG\") gives a mixed picture rather than a clear win for either side, and it uses accuracy and ROUGE-L scores on Novel and Medical datasets with GPT-4o-mini:\n\n- On the Novel dataset, Basic RAG (with rerank) scored higher than MS-GraphRAG on Fact Retrieval (60.92 vs. 49.29 ACC) and Complex Reasoning (42.93 vs. 50.93 ACC was actually higher for MS-GraphRAG). MS-GraphRAG did better than RAG on Complex Reasoning and Contextual Summarization, but worse on Fact Retrieval and Creative Generation.\n- On the Medical dataset, Basic RAG (with rerank) beat MS-GraphRAG on most task categories (for example, Fact Retrieval 64.73 vs. 38.63 ACC; Contextual Summarization 65.75 vs. 41.87 ACC).\n- The paper concludes that vector RAG is better for simple fact retrieval, while graph methods help as questions get more complex. It also notes that MS-GraphRAG (global) produces prompts of about 40,000 tokens, versus about 900 for vanilla RAG.\n\nIn short, UnWeaver's paper reports Microsoft GraphRAG below plain vector RAG across all its datasets, while GraphRAG-Bench shows vector RAG generally ahead on simple fact retrieval and on the Medical dataset, with GraphRAG showing relative strengths on complex reasoning tasks.",
+  "seconds": 7.7,
+  "calls": 3,
+  "tokens_in": 19954,
+  "tokens_out": 1372,
+  "found": [
+   "UnWeaver, COVID-QA",
+   "UnWeaver, eManual",
+   "UnWeaver, Tech-QA",
+   "UnWeaver, MuSiQue",
+   "Bench, novel, fact retrieval",
+   "Bench, novel, complex reasoning",
+   "Bench, medical, fact retrieval"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "broad",
+  "repeat": 3,
+  "answer": "Here is what the three papers say about why graph-based RAG underperforms. Each paper points to somewhat different causes, so I've grouped them by source.\n\n**GraphRAG-Bench paper [GraphRAG-Bench paper]**\n- **Benchmarks don't measure the right thing.** The paper argues that existing benchmarks (HotpotQA, MultiHopRAG, UltraDomain) overemphasize retrieval difficulty and neglect reasoning complexity, and lack corpora with varying information density, so they can't fairly test whether graph structure helps.\n- **Basic RAG matches GraphRAG on simple fact retrieval.** The paper's observations find vanilla RAG comparable to or better than GraphRAG on fact retrieval that doesn't require reasoning across connected concepts.\n- **Prompt inflation and noisy context.** GraphRAG's prompt length grows with task complexity (e.g., MS-GraphRAG (global) rises from 7,800 to 40,000 tokens). The paper says this redundant information degrades context relevance, so graph retrieval \"may also introduce noisy context due to prompt inflation.\"\n- **Cost.** It cites reported figures from prior work: GraphRAG models underperform vanilla RAG on many tasks (e.g., 13.4% lower accuracy on Natural Questions), and graph retrieval adds about 2.3× higher latency.\n\n**Is GraphRAG Needed paper [Is GraphRAG Needed paper]**\n- **Graph quality limits performance.** A KG computed automatically from extracted entities and relations (Scenario 4) performed far worse than a predefined KG (Scenario 5). The authors say a low-quality computed KG can hurt final RAG performance.\n- **Lengthy triplet context and \"lost in the middle.\"** Graph subgraphs represented as triplets produce long context, and the LLM may lose attention to relevant content.\n- **Retrieval–generation gap.** Even when graph retrieval covers the answer entities, the LLM often fails to use them (e.g., it extracted only 47.9% of answer entities that were present in the prompt). Larger generation contexts worsened answer quality.\n- **Vector search limitations that graphs don't fix.** Failure analysis identified inverted relationships, off-label information buried in nested relation fields, and set-intersection queries, none of which agentic iteration or graph augmentation resolved.\n- **Graph tools dilute reranking.** Graph tools gave marginal unique retrieval but degraded reranking quality, as extra context diluted relevance signals.\n\n**UnWeaver paper [UnWeaver paper]**\n- **Construction complexity and cost.** Building a graph index requires multiple complex steps (NER, relation triple extraction, clustering or ontology alignment). For MS GraphRAG, this means building a full KG, hierarchical community detection, and cluster summaries, which demands high development and computation cost.\n- **Harder retrieval.** Graph retrieval cannot simply be a k-NN embedding search. It needs tailored traversal algorithms or heuristics, often requiring a graph database and hand-tuned query logic, and it can suffer scalability issues with millions of nodes or edges.\n- **Heuristic selection.** GraphRAG relies on heuristics to select communities, relations, and entities during retrieval, which the paper identifies as a source of pitfalls and inefficiencies.\n\n**Summary:** Across the papers, the recurring explanations are (1) noisy or bloated context from graph retrieval, (2) poor graph quality when the KG is auto-built, (3) LLMs failing to exploit the structured context, (4) high construction and query cost, and (5) benchmarks that fail to test where graphs should help. Note that the UnWeaver and GraphRAG-Bench passages I retrieved describe these causes at a general level; I did not find a single unified list of \"reasons for underperformance\" in any one paper.",
+  "seconds": 10.2,
+  "calls": 3,
+  "tokens_in": 25877,
+  "tokens_out": 1858,
+  "found": [
+   "Draws on GraphRAG-Bench",
+   "Draws on UnWeaver",
+   "Draws on Is GraphRAG Needed"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "bench_size",
+  "repeat": 3,
+  "answer": "GraphRAG-Bench contains **4,076 questions**, according to its comparison table (Table 14), which lists \"GraphRAG-Bench 4076\" in the #Questions column [GraphRAG-Bench paper].",
+  "seconds": 2.7,
+  "calls": 2,
+  "tokens_in": 5081,
+  "tokens_out": 192,
+  "found": [
+   "4076"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "bench_models",
+  "repeat": 3,
+  "answer": "The GraphRAG-Bench paper (\"When to use Graphs in RAG\") states that all GraphRAG and RAG systems used the **bge-large-en-v1.5** embedding model at retrieval time. Its RAG configuration lists the reranker as **bge-reranker-large**, with retrieval top-k of 5 and chunk token size of 256 [GraphRAG-Bench paper]. The reranker appears only in that RAG configuration block; the GraphRAG framework configurations (MS-GraphRAG, LightRAG, HippoRAG, etc.) list only the embedding model.",
+  "seconds": 3.4,
+  "calls": 2,
+  "tokens_in": 8106,
+  "tokens_out": 399,
+  "found": [
+   "bge-large-en-v1.5",
+   "bge-reranker-large"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "bench_sources",
+  "repeat": 3,
+  "answer": "The GraphRAG-Bench paper states that its two datasets draw their text from two sources:\n\n1. **Medical dataset:** Tightly structured domain data from **NCCN medical guidelines** (National Comprehensive Cancer Network). The authors chose this to embed explicit hierarchies and standardized protocols, such as treatment protocols linking symptoms, drugs, and outcomes [GraphRAG-Bench paper].\n\n2. **Novel dataset:** Loosely organized texts, specifically **pre-20th-century novels** collected from the **Gutenberg library**. These were chosen to simulate real-world documents with implicit, non-linear narratives while minimizing pretraining contamination [GraphRAG-Bench paper].",
+  "seconds": 4.1,
+  "calls": 2,
+  "tokens_in": 7593,
+  "tokens_out": 443,
+  "found": [
+   "NCCN guidelines",
+   "Project Gutenberg"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "bench_finance",
+  "repeat": 3,
+  "answer": "For a finance version of GraphRAG-Bench, the GraphRAG-Bench paper suggests the following [GraphRAG-Bench paper]:\n\n- **Companies:** Publicly traded companies from the **S&P 500** list, for the period **2015–2024**. The authors suggest collecting their annual reports, quarterly reports, and reports on unscheduled events from the same period.\n- **Database:** These documents are primarily available in the **EDGAR** database.\n\nThe authors also suggest using an ontology to map company information, such as business structures and financial metrics, to a unified schema, and note that the financial domain's large amount of numerical data may need further processing.",
+  "seconds": 3.9,
+  "calls": 2,
+  "tokens_in": 7300,
+  "tokens_out": 427,
+  "found": [
+   "S&P 500",
+   "EDGAR"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "needed_llm",
+  "repeat": 3,
+  "answer": "The experiments in the Is GraphRAG Needed paper were all powered by Anthropic's Claude 3.7 Sonnet, accessed via Amazon Bedrock. The paper states that \"all experiments use a single LLM (Anthropic Claude 3.7 Sonnet)\" and that it was used as the core LLM for the LLM-based modules, tools, and agents, with the authors noting that comparing different LLMs was not the focus of the work [Is GraphRAG Needed paper].",
+  "seconds": 3.4,
+  "calls": 2,
+  "tokens_in": 5028,
+  "tokens_out": 280,
+  "found": [
+   "Claude 3.7 Sonnet"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "needed_hops",
+  "repeat": 3,
+  "answer": "The Is GraphRAG Needed paper doesn't state a specific hop count for graph search. It describes graph search as a \"k-hop\" (Scenario 3) or \"h-hop\" (Scenario 5) traversal with a maximum of N paths, using k and h as symbols rather than fixed values [Is GraphRAG Needed paper]. The only concrete hop value in the paper is for Scenario 2, which uses 1-hop neighbors, but that scenario doesn't use graph search.\n\nThe path cap is given as concrete numbers in the experiments. The baseline GraphRAG configuration (Scenario 5-Opt) uses a maximum of 100 paths with 5 entity subgraphs, and the variants test 500 paths [Is GraphRAG Needed paper]. The paper also says the hop count and maximum number of paths are hyperparameters, but it doesn't list a hop value for the graph search itself.",
+  "seconds": 6.0,
+  "calls": 3,
+  "tokens_in": 12024,
+  "tokens_out": 723,
+  "found": [
+   "100 paths"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "needed_data",
+  "repeat": 3,
+  "answer": "The Is GraphRAG Needed paper was tested on STaRK-Prime, a semi-structured knowledge base dataset for precision medicine. It contains about 129K entities (such as diseases, drugs, proteins, and genes), and the knowledge graph has 8.1M relations, drawn from PrimeKG [Is GraphRAG Needed paper].",
+  "seconds": 3.5,
+  "calls": 2,
+  "tokens_in": 7328,
+  "tokens_out": 324,
+  "found": [
+   "STaRK-Prime",
+   "129K entities",
+   "8.1M relations"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "unweaver_judge",
+  "repeat": 3,
+  "answer": "The UnWeaver paper says that the judge was GPT-OSS-120B, the same model used for indexing and querying. Evaluation used RAGAS's Factual Correctness (F1) metric, and each method was evaluated 5 times to obtain the mean and variance of the FC score [UnWeaver paper].",
+  "seconds": 3.6,
+  "calls": 2,
+  "tokens_in": 7076,
+  "tokens_out": 305,
+  "found": [
+   "GPT-OSS-120B",
+   "5 runs"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "unweaver_org",
+  "repeat": 3,
+  "answer": "The UnWeaver paper (\"UnWeaving the knots of GraphRAG\") lists its authors as affiliated with **Samsung AI Warsaw** [UnWeaver paper]. Two of the authors are marked as co-first authors, with the correspondence emails at samsung.com.",
+  "seconds": 3.3,
+  "calls": 2,
+  "tokens_in": 4831,
+  "tokens_out": 204,
+  "found": [
+   "Samsung"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "index_time",
+  "repeat": 3,
+  "answer": "In GraphRAG-Bench (the \"When to use Graphs in RAG\" paper), indexing was timed on one book (about 56k tokens) of the Novel dataset [GraphRAG-Bench paper]:\n\n- **Quickest: KGP**, at **32.01 seconds** (89,215 total tokens) [GraphRAG-Bench paper].\n- **Slowest: LightRAG**, at **710.32 seconds** (474,172 total tokens) [GraphRAG-Bench paper].\n\nFor reference, MS-GraphRAG took 292.45 s, Fast-GraphRAG 281.74 s, HippoRAG 77.42 s, HippoRAG2 96.71 s, RAPTOR 135.21 s, KET-RAG 350.43 s, and LAZY-GraphRAG 253.59 s [GraphRAG-Bench paper]. Note that the table's timings are the only ones I found; the paper's own comparison is limited to these nine frameworks on that single input.",
+  "seconds": 3.6,
+  "calls": 2,
+  "tokens_in": 5586,
+  "tokens_out": 448,
+  "found": [
+   "KGP, 32 s",
+   "LightRAG, 710 s"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "corpus_growth",
+  "repeat": 3,
+  "answer": "In GraphRAG-Bench (Appendix G.5, Table 17, Novel dataset), standard RAG's Complex Reasoning accuracy dropped substantially as the corpus grew. It went from 58.64% at the small corpus (~56k tokens) to 41.33% at the medium corpus (~603k tokens) and 43.20% at the large corpus (~1132k tokens). The net change from smallest to largest is a drop of about 15.4 percentage points [GraphRAG-Bench paper]. The paper attributes this to vector-based retrieval capturing high-similarity but irrelevant noise as the search space expands. By contrast, the HippoRAG2 GraphRAG variant stayed roughly stable on this task, moving from 53.38% to 54.29%.",
+  "seconds": 3.5,
+  "calls": 2,
+  "tokens_in": 5256,
+  "tokens_out": 382,
+  "found": [
+   "58.64 at the start",
+   "43.20 at the end"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "density",
+  "repeat": 3,
+  "answer": "In the GraphRAG-Bench paper, HippoRAG2's average degree is **8.75 on the Novel dataset** and **13.31 on the Medical dataset**, so the two-dataset average is about **11.03**. This comes from Table 5 (\"Graph statistics across RAG methods\") in the GraphRAG-Bench paper, which reports the average degree per dataset (the figures are per 10k corpus tokens, per the same passage). The corpus-level statistics in Table 13 of that paper are a different measure and aren't the HippoRAG2 graphs. The \"Is GraphRAG Needed\" paper doesn't report HippoRAG2 graph degree, so it doesn't bear on this question.",
+  "seconds": 3.9,
+  "calls": 2,
+  "tokens_in": 9696,
+  "tokens_out": 458,
+  "found": [
+   "Novel 8.75",
+   "Medical 13.31"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "tool_calls",
+  "repeat": 3,
+  "answer": "The Is GraphRAG Needed paper gives the batch-variant figure directly: the agent's round-trips dropped from an average of 4.2 sequential calls to 2.8 batched calls, with retrieval coverage rising from 84% to 88% [Is GraphRAG Needed paper]. The excerpts do not state the Scenario 8 figure separately, though; the 4.2 number is given for the sequential (pre-batch) approach generally, and I did not find an explicit per-scenario Scenario 8 count. I can read the full section on Scenario 8 if you want to confirm whether 4.2 is specific to Scenario 8.",
+  "seconds": 3.6,
+  "calls": 2,
+  "tokens_in": 4658,
+  "tokens_out": 336,
+  "found": [
+   "4.2 before",
+   "2.8 batched"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "closed_book",
+  "repeat": 3,
+  "answer": "In the UnWeaver paper's Table 1, on the MuSiQue dataset (2417 questions), GraphRAG scored a Factual Correctness (F1) of **0.1353**, and the ClosedBook baseline scored **0.1476** [UnWeaver paper].\n\nSo on MuSiQue, the closed-book baseline outperformed GraphRAG. The paper also notes GraphRAG always ranked last across datasets, and that its FC was lower than the closed-book baseline's, which it attributes to relying too heavily on transformed output.",
+  "seconds": 3.3,
+  "calls": 2,
+  "tokens_in": 5565,
+  "tokens_out": 304,
+  "found": [
+   "GraphRAG 0.1353",
+   "Closed book 0.1476"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "rank_effect",
+  "repeat": 3,
+  "answer": "In the Is GraphRAG Needed paper, the LLM's extraction rate for rank-1 entities was 97.9%, while for entities beyond rank 50 it was 0%. Table 7 gives the absolute-rank breakdown, and the paper notes that all 136 extracted entities came from the top 50 ranks. [Is GraphRAG Needed paper]",
+  "seconds": 3.0,
+  "calls": 2,
+  "tokens_in": 5467,
+  "tokens_out": 244,
+  "found": [
+   "97.9% at rank 1",
+   "0% beyond 50"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "token_saving",
+  "repeat": 3,
+  "answer": "In the Is GraphRAG Needed paper, Scenario 5 (max 100 paths, 5 entity subgraphs) used 49.1K tokens per query before context optimisation and 23.0K after, a 53% reduction [Is GraphRAG Needed paper, Table 2].",
+  "seconds": 4.1,
+  "calls": 3,
+  "tokens_in": 11714,
+  "tokens_out": 401,
+  "found": [
+   "49.1K before",
+   "23.0K after"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "gap_causes",
+  "repeat": 3,
+  "answer": "According to the Is GraphRAG Needed paper, the retrieval-generation gap stems from three interacting factors:\n\n1. **Positional attention decay in long contexts.** Extraction rates drop sharply with the position of an entity in the prompt; for example, extracted entities appeared earlier (mean 10.5% of tokens) than missed ones (mean 36.8%). [Is GraphRAG Needed paper]\n2. **LLM preference for semantically salient entities over exhaustive enumeration.** The LLM tends to favor prominent entities rather than listing all valid answers. [Is GraphRAG Needed paper]\n3. **Query-induced cardinality expectations.** Singular phrasing (e.g., \"What is...\") leads the LLM to output a single entity even when multiple valid answers are present in the context. [Is GraphRAG Needed paper]",
+  "seconds": 3.4,
+  "calls": 2,
+  "tokens_in": 5067,
+  "tokens_out": 394,
+  "found": [
+   "Position",
+   "Well-known terms",
+   "Cardinality"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "bench_advice",
+  "repeat": 3,
+  "answer": "I have the core recommendations from the takeaway section (passage 20), which is cut off after the third item. The paper's Figure 7 also gives a summary of design principles, but the text I read doesn't list any further recommendations beyond those below.\n\nBased on the GraphRAG-Bench paper, the authors give these recommendations for building better GraphRAG systems [GraphRAG-Bench paper]:\n\n1. **Prioritize precise retrieval.** Effective frameworks should maximize retrieval of the key information needed to answer a question while minimizing redundancy. Pinpoint the key facts and avoid pulling in unnecessary details, which keeps the context clean and helps the model reason better and run more efficiently.\n\n2. **Build quality graphs, not just large ones.** More relationships do not mean better performance. Optimal graphs have tightly connected communities, which form denser structures rich in implicit multi-hop knowledge and allow faster graph traversal.\n\n3. **Actively manage context growth.** Unlike traditional RAG, which has a fixed context from vector search, GraphRAG retrieves entities, relationships, and raw text snippets. This risks sudden context explosion and high reasoning costs. The authors argue future solutions need search boundaries to curb context growth and lower costs.\n\nThe paper also argues for evaluating GraphRAG with stage-specific metrics (for graph construction, retrieval, and reasoning separately) rather than only end-to-end accuracy, so that failures can be diagnosed at the component where they occur [GraphRAG-Bench paper].",
+  "seconds": 5.4,
+  "calls": 3,
+  "tokens_in": 18997,
+  "tokens_out": 795,
+  "found": [
+   "Precise retrieval",
+   "Quality graphs over large ones",
+   "Limit context growth"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "cheap_relations",
+  "repeat": 3,
+  "answer": "In the Is GraphRAG Needed paper, the simple approach was Scenario 2: adding only the 1-hop neighbors and relations to the end of the original documents. It outperformed the graph-based GraphRAG retrieval in Scenario 3 (predefined KG only, Hit@1 0.1376) and Scenario 4 (retrieval only, Hit@1 0.0000), and even the Scenario 5 retrieval-only GraphRAG setup. With LLM answer generation and entity selection, Scenario 2 reached a Hit@1 of **0.6972** [Is GraphRAG Needed paper].",
+  "seconds": 3.2,
+  "calls": 2,
+  "tokens_in": 5373,
+  "tokens_out": 329,
+  "found": [
+   "1-hop neighbours in documents",
+   "Hit@1 0.6972"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "all_llms",
+  "repeat": 3,
+  "answer": "Here is which LLM each paper used to generate answers, based on the excerpts I read:\n\n- **GraphRAG-Bench paper** (\"When to Use Graphs in RAG\"): The default backbone for generation was **GPT-4o-mini**. The authors also tested Qwen2.5 models (3B, 7B, 14B) as open-source alternatives, with Qwen2.5-14B as the main open-source comparison. [GraphRAG-Bench paper]\n\n- **Is GraphRAG Needed paper**: The core LLM for the LLM-based modules, tools, and agents, including answer generation, was **Anthropic Claude 3.7 Sonnet**. The authors state that testing different LLMs was not the focus, so Claude 3.7 Sonnet was used to compare RAG scenarios fairly. [Is GraphRAG Needed paper]\n\n- **UnWeaver paper**: All methods were indexed and queried with **GPT-OSS-120B**, embedded with Qwen3-Embedding-4B, and evaluated with GPT-OSS-120B as the judge. [UnWeaver paper]",
+  "seconds": 6.8,
+  "calls": 3,
+  "tokens_in": 27191,
+  "tokens_out": 898,
+  "found": [
+   "GraphRAG-Bench: GPT-4o-mini",
+   "UnWeaver: GPT-OSS-120B",
+   "Is GraphRAG Needed: Claude 3.7 Sonnet"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "all_datasets",
+  "repeat": 3,
+  "answer": "Each paper ran its experiments on a different dataset or set of datasets:\n\n**GraphRAG-Bench paper** (\"When to use Graphs in RAG\"): This paper introduces its own benchmark, GraphRAG-Bench, built from two corpora: a medical corpus and a set of novels. It compares against existing benchmarks such as UltraDomain, HotpotQA and MultiHop-RAG, and evaluates 11 GraphRAG frameworks. [GraphRAG-Bench paper]\n\n**Is GraphRAG Needed paper** (\"Is GraphRAG Needed? From Basic RAG to Graph-/Agentic Solutions\"): The experiments use the STaRK-Prime dataset, a semi-structured biomedical knowledge base with about 129K entities and 8.1M relations, drawn from PrimeKG. The evaluation uses the official STaRK-Prime human-generated test queries. [Is GraphRAG Needed paper]\n\n**UnWeaver paper** (\"UnWeaving the knots of GraphRAG\"): The QA evaluation uses three datasets from the distantly supervised RAGBench suite, COVID-QA, eManual and Tech-QA, which cover single-hop QA, plus MuSiQue for multi-hop QA. The question counts reported are 1,234 (COVID-QA), 522 (eManual), 596 (Tech-QA) and 2,417 (MuSiQue). [UnWeaver paper]",
+  "seconds": 4.7,
+  "calls": 2,
+  "tokens_in": 12461,
+  "tokens_out": 756,
+  "found": [
+   "STaRK-Prime",
+   "COVID-QA",
+   "eManual",
+   "Tech-QA",
+   "MuSiQue",
+   "Novels",
+   "Medical guidelines"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "hippo_two",
+  "repeat": 3,
+  "answer": "**UnWeaver paper:** HippoRAG2 scored **0.2196** on MuSiQue (2,417 questions), measured as Factual Correctness (F1). That is the table's value for HippoRAG2 on MuSiQue, and the paper notes HippoRAG2 was the top system on that dataset [UnWeaver paper].\n\n**GraphRAG-Bench paper:** HippoRAG2 scored **60.14%** ACC on Fact Retrieval for the Novel dataset in the main GPT-4o-mini generation evaluation (Table 3 / Table 9) [GraphRAG-Bench paper]. Its ROUGE-L on that task was 31.35.",
+  "seconds": 5.2,
+  "calls": 3,
+  "tokens_in": 23171,
+  "tokens_out": 640,
+  "found": [
+   "MuSiQue 0.2196",
+   "Novel 60.14"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "rerank_two",
+  "repeat": 3,
+  "answer": "**GraphRAG-Bench paper (novel dataset, Table 4 – fact retrieval recall):** Adding a reranker to basic RAG raised novel fact retrieval recall from 61.37 (RAG w/o rerank) to 83.21 (RAG w/ rerank), a gain of about 21.8 points. Relevance for the same task moved slightly the other way, from 74.66 to 77.77. [GraphRAG-Bench paper]\n\n**Is GraphRAG Needed paper (Table 1, STaRK-Prime):** The paper does not report a plain \"RAG vs. RAG + reranker\" Hit@1 comparison, so I can only compare the closest configurations. In Scenario 6, the doc retriever plus reranker reached Hit@1 of 0.5963, compared with 0.6147 for the doc retriever alone (Scenario 1 / Scenario 6 baseline). That is a drop of about 1.8 points. Adding the query reformatter on top of the reranker raised Hit@1 to 0.6239. [Is GraphRAG Needed paper]\n\nSo the reranker helped substantially on novel fact retrieval recall in GraphRAG-Bench, but in the Is GraphRAG Needed paper it slightly lowered Hit@1 on its own, with gains appearing only when combined with query reformulation.",
+  "seconds": 5.3,
+  "calls": 2,
+  "tokens_in": 9902,
+  "tokens_out": 646,
+  "found": [
+   "Needed 0.6147 to 0.5963"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "no_gpu",
+  "repeat": 3,
+  "answer": "The UnWeaver paper does not say which GPUs the authors used. I searched the paper three times with different wording, and no passage mentions GPU hardware.\n\nWhat the paper does specify is the models. All methods were indexed and queried with the GPT-OSS-120B LLM and embedded with Qwen3-Embedding-4B, and the RAGAS factual-correctness judge was also GPT-OSS-120B [UnWeaver paper]. Those are model choices, not hardware, so they don't answer the GPU question.",
+  "seconds": 6.5,
+  "calls": 4,
+  "tokens_in": 21144,
+  "tokens_out": 619,
+  "found": [
+   "Says it is not there"
+  ]
+ },
+ {
+  "system": "erisrag",
+  "question": "no_hallucination",
+  "repeat": 3,
+  "answer": "The Is GraphRAG Needed paper did not measure a hallucination rate for its agentic system. It explicitly states that its evaluation \"is limited to retrieval-oriented metrics (Hit@1, Hit@5, R@20, MRR) due to lack of ground truth natural language answers, and does not assess dimensions such as factual faithfulness or hallucination rates, which we leave for future work\" [Is GraphRAG Needed paper].",
+  "seconds": 2.8,
+  "calls": 2,
+  "tokens_in": 5179,
+  "tokens_out": 257,
+  "found": [
+   "Says it is not there"
+  ]
  }
 ]
