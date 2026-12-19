@@ -9,7 +9,8 @@ Chosen with RERANK_PROVIDER (default none):
   tei      POST {RERANK_BASE_URL}/rerank with {query, texts}, the format of Hugging Face's
            Text Embeddings Inference
 
-cohere and tei also read RERANK_MODEL, and RERANK_API_KEY (sent as a bearer token).
+cohere and tei read RERANK_API_KEY (sent as a bearer token). cohere also sends RERANK_MODEL;
+TEI serves one model, chosen when its server starts.
 Every provider returns positions into the list it was given, best first.
 """
 import json

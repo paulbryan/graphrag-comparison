@@ -13,8 +13,8 @@ lets it decide what to read:
                 a "section" here is the passage and the two on each side
   get_document  a whole paper, once per question, for questions that need all of it
 
-With RERANK_PROVIDER set (see shared/rerank.py), each search reorders its best --pool
-unread candidates with a reranker before choosing. Eris itself has no reranker.
+With RERANK_PROVIDER set (see shared/rerank.py), each search reorders its best
+RERANK_POOL (default 30) unread candidates with a reranker before choosing. Eris itself has no reranker.
 
 The index is the contextual one (an LLM note on each passage), which helped basic RAG
 most in this repo. Eris can do something similar with page titles (--embedding-context).
