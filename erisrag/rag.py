@@ -79,7 +79,9 @@ class Library:
         if rerank.PROVIDER != "none":
             # Passages already read are in the conversation, so only new ones are reranked.
             pool = [i for i in ranked if i not in self.seen][:POOL]
-            ranked = [pool[n] for n in rerank.rerank(query, [self.passages[i][1] for i in pool], TOP_K)]
+            # The rest follow in fused order, so the per-paper cap can still fill the results.
+            ranked = [pool[n] for n in rerank.rerank(query, [self.passages[i][1] for i in pool], TOP_K)] \
+                + [i for i in ranked if i not in pool]
         chosen, per_paper = [], dict.fromkeys(self.papers, 0)
         for i in ranked:
             source = self.passages[i][0]
