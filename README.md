@@ -108,7 +108,7 @@ LightRAG, query decomposition and the Eris-style agent were run later than the o
   ahead of the plain agent on the contextual index (96%), so most of its lead comes from
   the agent loop and the contextual index rather than from hybrid search or section reads.
 - **Reranking made the Eris-style agent worse.** With an LLM choosing the best 6 of 30
-  candidates in every search, it found 94% (against 97%) and 79% on questions across
+  candidates in every search, it found 93% (against 97%) and 81% on questions across
   papers (against 92%), and used 5.4 times the tokens. See [Reranking](#reranking).
 - **Agentic RAG came next**, on either index. It used about a sixth of the
   tokens of no retrieval, and the same index as basic RAG.
@@ -167,10 +167,11 @@ were tested against a local stand-in server, not a live service. Eris itself has
 | Eris-style agent | Facts found, 25 new questions | Each run | Across papers | Seconds | Tokens |
 |---|---|---|---|---|---|
 | Without reranking | 97% | 96, 98, 96 | 92% | 4.3 | 10,873 |
-| LLM picks the best 6 of 30 in each search | 94% | 92, 96, 94 | 79% | 6.1 | 59,172 |
+| LLM picks the best 6 of 30 in each search | 93% | 93, 92, 94 | 81% | 6.2 | 58,583 |
 
-Reranking helped on a few small facts: it found UnWeaver's embedding model in all three runs,
-which no run without it did. It lost more on questions comparing papers, where the agent
+Reranking helped on two small facts: it found UnWeaver's embedding model in all three runs,
+which no run without it did, and both settings in a question about graph search limits. It lost
+the size of GraphRAG-Bench in every run, and more on questions comparing papers, where the agent
 seems to do better seeing the search's own spread of passages than the six the reranker
 judged most useful. Reranking helps a single search that has to get its few passages right,
 as in hybrid RAG; an agent that searches again already does that job.
