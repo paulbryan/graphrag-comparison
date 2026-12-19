@@ -242,7 +242,7 @@ Built and tested on an Intel Mac only. See [Other machines](#other-machines).
        (cd lazygraphrag && uv run rag.py index)
        (cd basicrag && uv run rag.py index)
        (cd light-rag && uv run rag.py index)                       # about 30 minutes
-       (cd basicrag && VECTOR_INDEX=contextual uv run rag.py index)  # optional; sends each paper once per passage
+       (cd erisrag && uv run rag.py index)   # contextual index, needed by erisrag and the -ctx runs; sends each paper once per passage
 
    On a 2018 Intel Mac mini the LazyGraphRAG-style index took about 6 minutes.
 
